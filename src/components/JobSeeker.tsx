@@ -1,140 +1,155 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { CheckCircle2, TrendingUp, Award, Zap } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { CheckCircle2, TrendingUp, Award, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function JobSeeker() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const yForeground = useTransform(scrollYProgress, [0, 1], [50, -50]);
-  const yBackground = useTransform(scrollYProgress, [0, 1], [0, 80]);
-
   const features = [
-    "Build professional profiles",
-    "Add skills and portfolios",
-    "Browse global jobs",
-    "Communicate directly",
-    "Improve with training"
+    "Standardized skill verification & credential validation",
+    "Direct matching with vetted Pakistani & international employers",
+    "Clear compensation transparency in PKR, AED, SAR & USD",
+    "Direct application tracking with real-time status updates",
+    "Access to accredited trade & safety certification modules"
   ];
 
   return (
-    <section ref={containerRef} className="py-24 bg-gray-50 overflow-hidden">
+    <section className="py-16 sm:py-20 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
-          {/* Left Visual - 3D Worker Interface */}
-          <div className="w-full lg:w-1/2 relative h-[500px] perspective-1000">
-            <motion.div 
-              style={{ y: yBackground }}
-              className="absolute inset-0 bg-primary/5 rounded-full blur-3xl opacity-50"
-            />
+          {/* Left Visual - Illustrative Profile Composition (6 cols) */}
+          <div className="lg:col-span-6 relative h-[440px] flex items-center justify-center">
+            <div className="absolute inset-0 bg-[#EFF8EC]/50 rounded-3xl blur-2xl" />
             
-            {/* Main Profile Card */}
+            {/* Main Illustrative Profile Card */}
             <motion.div
-              initial={{ opacity: 0, rotateY: -10, x: -30 }}
-              whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-              className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[340px] bg-white rounded-2xl shadow-xl border border-gray-100 p-6 z-20"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="relative w-full max-w-[360px] bg-white rounded-2xl shadow-[0_16px_36px_rgba(23,33,27,0.08)] border border-[#DCE5DA] p-6 z-20"
             >
-              <div className="flex items-center gap-4 border-b border-gray-100 pb-4 mb-4">
-                <div className="w-16 h-16 rounded-full bg-blue-100" />
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">Sarah Jenkins</h3>
-                  <p className="text-sm text-gray-500">UI/UX Designer</p>
+              <div className="flex items-center justify-between border-b border-[#DCE5DA]/60 pb-4 mb-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-13 h-13 rounded-full bg-[#EFF8EC] border-2 border-[#108A00] flex items-center justify-center font-bold text-[#108A00] text-base">
+                    MA
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-base font-bold text-[#17211B]">Muhammad Asif</h3>
+                      <ShieldCheck size={14} className="text-[#108A00]" />
+                    </div>
+                    <p className="text-xs text-[#526057]">Certified Industrial Electrician</p>
+                  </div>
                 </div>
+                <span className="text-[10px] bg-[#EFF8EC] text-[#108A00] font-semibold px-2 py-0.5 rounded-full">
+                  Verified
+                </span>
               </div>
+
               <div className="space-y-3">
-                <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-primary w-[85%] rounded-full"></div>
+                <div>
+                  <div className="flex justify-between text-xs text-[#526057] mb-1">
+                    <span className="font-medium">Profile Completeness</span>
+                    <span className="font-bold text-[#108A00]">92%</span>
+                  </div>
+                  <div className="h-2 w-full bg-[#F7F9F7] rounded-full overflow-hidden border border-[#DCE5DA]">
+                    <div className="h-full bg-[#108A00] w-[92%] rounded-full transition-all duration-700" />
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500 text-right">Profile Strength: 85%</p>
-                
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Figma</span>
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Prototyping</span>
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Research</span>
+
+                <div className="pt-2">
+                  <span className="text-[11px] font-semibold text-[#526057] uppercase tracking-wider block mb-1.5">
+                    Verified Competencies
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="text-[11px] bg-[#EFF8EC] text-[#108A00] px-2.5 py-0.5 rounded-md font-medium">
+                      High-Voltage Distribution
+                    </span>
+                    <span className="text-[11px] bg-[#EFF8EC] text-[#108A00] px-2.5 py-0.5 rounded-md font-medium">
+                      PLC Control
+                    </span>
+                    <span className="text-[11px] bg-[#EFF8EC] text-[#108A00] px-2.5 py-0.5 rounded-md font-medium">
+                      OSHA Safety
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#DCE5DA]/60 flex items-center justify-between text-xs text-[#526057]">
+                  <span>Status: <strong className="text-[#108A00]">Ready for GCC Deployment</strong></span>
+                  <span className="text-[10px] text-[#526057] italic">Illustrative profile</span>
                 </div>
               </div>
             </motion.div>
 
-            {/* Floating Cards */}
+            {/* Floating Card 1: Job Match */}
             <motion.div
-              style={{ y: yForeground }}
-              className="absolute top-10 right-10 z-30 bg-white rounded-xl shadow-lg border border-gray-100 p-4 flex items-center gap-3 w-48"
+              initial={{ opacity: 0, x: 25 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="absolute -top-2 right-2 sm:right-6 z-30 bg-white rounded-xl shadow-[0_10px_25px_rgba(23,33,27,0.08)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-52"
             >
-              <div className="bg-green-100 text-primary p-2 rounded-lg">
-                <TrendingUp size={20} />
+              <div className="bg-[#EFF8EC] text-[#108A00] p-2 rounded-lg shrink-0">
+                <TrendingUp size={18} />
               </div>
               <div>
-                <p className="text-xs text-gray-500">New Job Match</p>
-                <p className="text-sm font-bold text-gray-900">Fintech Startup</p>
+                <p className="text-[10px] text-[#526057] uppercase font-semibold">Matched Contract</p>
+                <p className="text-xs font-bold text-[#17211B] leading-tight">Dubai Metro Project</p>
               </div>
             </motion.div>
 
+            {/* Floating Card 2: Training Badge */}
             <motion.div
-              style={{ y: yForeground, x: -30 }}
-              className="absolute bottom-10 left-0 z-30 bg-white rounded-xl shadow-lg border border-gray-100 p-4 flex items-center gap-3 w-56"
+              initial={{ opacity: 0, x: -25 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="absolute -bottom-2 left-2 sm:left-6 z-30 bg-white rounded-xl shadow-[0_10px_25px_rgba(23,33,27,0.08)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-56"
             >
-              <div className="bg-yellow-100 text-yellow-600 p-2 rounded-lg">
-                <Award size={20} />
+              <div className="bg-amber-50 text-amber-600 p-2 rounded-lg shrink-0">
+                <Award size={18} />
               </div>
               <div>
-                <p className="text-xs text-gray-500">Training Recommended</p>
-                <p className="text-sm font-bold text-gray-900">Advanced Figma</p>
+                <p className="text-[10px] text-[#526057] uppercase font-semibold">Accredited Skill</p>
+                <p className="text-xs font-bold text-[#17211B] leading-tight">Safety Cert. Level 2</p>
               </div>
             </motion.div>
-            
-             <motion.div
-              style={{ y: yBackground, x: 20 }}
-              className="absolute bottom-32 right-0 z-10 bg-white rounded-xl shadow-md border border-gray-100 p-3 flex items-center gap-2"
-            >
-              <div className="bg-blue-100 text-blue-600 p-1.5 rounded-lg">
-                <Zap size={16} />
-              </div>
-              <p className="text-xs font-medium text-gray-800">Top Rated</p>
-            </motion.div>
+
           </div>
 
-          {/* Right Content */}
-          <div className="w-full lg:w-1/2">
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 leading-tight">
-                Build Your Profile.<br />
-                <span className="text-primary">Find Better Work.</span>
-              </h2>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                Stand out to top employers globally. Showcase your expertise, apply to high-quality jobs, and grow your career with continuous learning.
-              </p>
+          {/* Right Copy Column (6 cols) */}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EFF8EC] text-[#108A00] text-xs font-semibold uppercase tracking-wider mb-3">
+              For Job Seekers & Professionals
+            </div>
+            
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] mb-5 tracking-tight leading-tight">
+              Build Your Profile.<br />
+              <span className="text-[#108A00]">Unlock Verified Opportunities.</span>
+            </h2>
+            
+            <p className="text-sm sm:text-base text-[#526057] mb-6 leading-relaxed">
+              AllahDeen Global connects trade technicians, engineers, and digital specialists directly with certified domestic employers and international contractors.
+            </p>
 
-              <ul className="space-y-4 mb-8">
-                {features.map((feature, idx) => (
-                  <motion.li 
-                    key={idx}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.1 }}
-                    className="flex items-center gap-3 text-gray-700"
-                  >
-                    <CheckCircle2 size={20} className="text-primary flex-shrink-0" />
-                    <span>{feature}</span>
-                  </motion.li>
-                ))}
-              </ul>
+            <ul className="space-y-3 mb-8">
+              {features.map((feature, idx) => (
+                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#17211B]">
+                  <CheckCircle2 size={18} className="text-[#108A00] shrink-0 mt-0.5" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
 
-              <button className="bg-primary hover:bg-primary-hover text-white px-8 py-3 rounded-full font-medium transition-all transform hover:scale-[1.03] shadow-md">
-                Create Worker Profile
-              </button>
-            </motion.div>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="#jobs"
+                className="bg-[#108A00] hover:bg-[#0B6B00] text-white px-7 py-3 rounded-full font-semibold transition-all transform hover:scale-[1.02] shadow-sm flex items-center gap-2 text-sm"
+              >
+                <span>Explore Opportunities</span>
+                <ArrowRight size={16} />
+              </a>
+              <span className="text-xs text-[#526057]">Free profile registration for workers</span>
+            </div>
           </div>
 
         </div>

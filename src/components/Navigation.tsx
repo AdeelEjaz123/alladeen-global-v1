@@ -1,54 +1,140 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, ChevronDown, Sparkles } from 'lucide-react';
 
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isExploreOpen, setIsExploreOpen] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 15);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const showNotice = (msg: string) => {
+    setAuthNotice(msg);
+    setTimeout(() => setAuthNotice(null), 3000);
+  };
+
   return (
     <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 backdrop-blur-sm shadow-sm py-3' : 'bg-transparent py-5'
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+        isScrolled
+          ? 'bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(23,33,27,0.06)] border-b border-[#DCE5DA]/60 py-3'
+          : 'bg-white/70 backdrop-blur-sm py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
-          <div className="flex-shrink-0 flex items-center">
-            <span className="text-2xl font-bold text-gray-900 tracking-tight">AllahDeen Global</span>
-          </div>
-          
-          <nav className="hidden md:flex space-x-8">
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Find Work</a>
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Find Talent</a>
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Training</a>
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Services</a>
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">How It Works</a>
+          {/* Logo */}
+          <a href="#" className="flex items-center gap-2 group focus:outline-none">
+            <span className="text-2xl font-bold text-[#17211B] tracking-tight group-hover:text-[#108A00] transition-colors">
+              AllahDeen<span className="text-[#108A00]">Global</span>
+            </span>
+          </a>
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-7">
+            <a href="#jobs" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+              Find Work
+            </a>
+            <a href="#talent" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+              Find Talent
+            </a>
+            <a href="#training" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+              Training
+            </a>
+            
+            {/* Explore Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsExploreOpen(!isExploreOpen)}
+                onBlur={() => setTimeout(() => setIsExploreOpen(false), 150)}
+                className="flex items-center gap-1 text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium focus:outline-none"
+                aria-expanded={isExploreOpen}
+              >
+                <span>Explore</span>
+                <ChevronDown size={14} className={`transition-transform duration-200 ${isExploreOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              <AnimatePresence>
+                {isExploreOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full left-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-[#DCE5DA] py-2 z-50"
+                  >
+                    <a
+                      href="#services"
+                      onClick={() => setIsExploreOpen(false)}
+                      className="block px-4 py-2 text-sm text-[#17211B] hover:bg-[#EFF8EC] hover:text-[#108A00] transition-colors"
+                    >
+                      Services & Mobility
+                    </a>
+                    <a
+                      href="#how-it-works"
+                      onClick={() => setIsExploreOpen(false)}
+                      className="block px-4 py-2 text-sm text-[#17211B] hover:bg-[#EFF8EC] hover:text-[#108A00] transition-colors"
+                    >
+                      How It Works
+                    </a>
+                    <a
+                      href="#trust"
+                      onClick={() => setIsExploreOpen(false)}
+                      className="block px-4 py-2 text-sm text-[#17211B] hover:bg-[#EFF8EC] hover:text-[#108A00] transition-colors"
+                    >
+                      Trust & Verification
+                    </a>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <a href="#how-it-works" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+              How It Works
+            </a>
           </nav>
 
-          <div className="hidden md:flex items-center space-x-4">
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Log In</a>
-            <a href="#" className="text-gray-600 hover:text-primary transition-colors text-sm font-medium">Sign Up</a>
-            <button className="bg-primary hover:bg-primary-hover text-white px-5 py-2 rounded-full font-medium transition-all transform hover:scale-[1.03] shadow-sm text-sm">
-              Post a Job
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center space-x-4">
+            <button
+              onClick={() => showNotice("Candidate and employer authentication portal will be available in the upcoming release.")}
+              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium px-2 py-1"
+            >
+              Log In
             </button>
+            <button
+              onClick={() => showNotice("Registration portal opening soon for verified workers and employers.")}
+              className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
+            >
+              Sign Up
+            </button>
+            <a
+              href="#talent"
+              className="bg-[#108A00] hover:bg-[#0B6B00] text-white px-5 py-2.5 rounded-full font-medium transition-all transform hover:scale-[1.02] shadow-[0_2px_8px_rgba(16,138,0,0.2)] text-sm inline-flex items-center gap-1.5 focus:outline-none"
+            >
+              <Sparkles size={14} />
+              Post a Job
+            </a>
           </div>
 
-          <div className="md:hidden flex items-center">
+          {/* Mobile Menu Button */}
+          <div className="lg:hidden flex items-center">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-600 hover:text-gray-900 focus:outline-none"
+              className="p-2 text-[#526057] hover:text-[#17211B] focus:outline-none rounded-lg"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -56,19 +142,87 @@ export default function Navigation() {
         </div>
       </div>
 
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-white shadow-lg absolute top-full left-0 right-0 border-t border-gray-100">
-          <div className="px-4 pt-2 pb-4 space-y-1">
-            <a href="#" className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary rounded-md">Find Work</a>
-            <a href="#" className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary rounded-md">Find Talent</a>
-            <a href="#" className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary rounded-md">Training</a>
-            <a href="#" className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary rounded-md">Log In</a>
-            <button className="mt-4 w-full bg-primary hover:bg-primary-hover text-white px-5 py-2 rounded-full font-medium transition-all text-base">
-              Post a Job
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Floating notice */}
+      <AnimatePresence>
+        {authNotice && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-4 py-2 bg-[#17211B] text-white text-xs rounded-full shadow-lg z-50 text-center max-w-sm"
+          >
+            {authNotice}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden bg-white border-t border-[#DCE5DA] overflow-hidden"
+          >
+            <div className="px-5 pt-3 pb-6 space-y-2">
+              <a
+                href="#jobs"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                Find Work
+              </a>
+              <a
+                href="#talent"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                Find Talent
+              </a>
+              <a
+                href="#training"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                Training
+              </a>
+              <a
+                href="#services"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                Services & Mobility
+              </a>
+              <a
+                href="#how-it-works"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                How It Works
+              </a>
+              <div className="pt-4 border-t border-[#DCE5DA] flex flex-col gap-3">
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    showNotice("Authentication portal is in prototype preparation.");
+                  }}
+                  className="w-full text-center py-2 text-sm font-medium text-[#526057]"
+                >
+                  Log In / Sign Up
+                </button>
+                <a
+                  href="#talent"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full bg-[#108A00] hover:bg-[#0B6B00] text-white py-3 rounded-full font-medium text-center text-sm shadow-sm"
+                >
+                  Post a Job
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 }

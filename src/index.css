@@ -1,11 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #14a800; /* Upwork green */
-  --color-primary-hover: #108900;
-  --color-dark: #1e1e1e;
-  --color-gray-light: #f5f5f5;
-  --color-gray-medium: #e0e0e0;
+  --color-primary: #108a00; /* WCAG AA accessible action green */
+  --color-primary-hover: #0b6b00;
+  --color-primary-accent: #14a800; /* Brand decorative accent */
+  --color-dark: #17211b; /* Main text */
+  --color-secondary: #526057; /* Secondary text */
+  --color-surface-neutral: #f7f9f7;
+  --color-surface-pale: #eff8ec;
+  --color-border-subtle: #dce5da;
+  --color-border-input: #748074;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -13,6 +33,11 @@ body {
   padding: 0;
   overflow-x: hidden;
   background-color: #ffffff;
-  color: #1e1e1e;
+  color: #17211b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #108a00;
+  outline-offset: 3px;
 }

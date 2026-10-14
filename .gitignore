@@ -12,6 +12,31 @@ dist
 dist-ssr
 *.local
 
+# Environment and Secrets
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Credentials and Keys
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+id_rsa
+id_rsa.pub
+
+# Databases and dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -22,3 +47,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local notes / reviews
+AllahDeen_Global_Homepage_Review.md

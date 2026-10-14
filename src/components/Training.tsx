@@ -1,129 +1,217 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { BookOpen, Clock, ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, Clock, ExternalLink, ShieldCheck, ArrowRight, Award, X } from 'lucide-react';
 
-const courses = [
+interface Course {
+  id: string;
+  title: string;
+  provider: string;
+  category: string;
+  duration: string;
+  level: string;
+  language: string;
+  delivery: string;
+  description: string;
+  iconBg: string;
+}
+
+const sampleCourses: Course[] = [
   {
-    title: "Advanced Electrician Training",
-    institute: "Global Tech Institute",
-    category: "Technical",
-    duration: "12 Weeks",
-    level: "Advanced",
-    image: "bg-blue-100" // Placeholder class for visual variety
+    id: 'course-1',
+    title: "Industrial Electrical Safety & OSHA Compliance",
+    provider: "National Technical Training Center",
+    category: "Electrical & Safety",
+    duration: "4 Weeks (40 Hours)",
+    level: "All Skill Levels",
+    language: "Urdu & English",
+    delivery: "In-Person Practical + Online Theory",
+    description: "Standard industrial safety protocols covering lockout-tagout (LOTO), arc flash hazard protection, and substation compliance aligned with GCC standards.",
+    iconBg: "bg-blue-50 text-blue-600"
   },
   {
-    title: "HVAC System Mastery",
-    institute: "BuildPro Academy",
-    category: "Mechanical",
-    duration: "8 Weeks",
+    id: 'course-2',
+    title: "Commercial HVAC Diagnostics & Chiller Systems",
+    provider: "Apex Engineering Institute",
+    category: "Mechanical & MEP",
+    duration: "8 Weeks (80 Hours)",
+    level: "Intermediate to Advanced",
+    language: "English / Bilingual",
+    delivery: "Workshop Hands-on",
+    description: "Comprehensive chiller cycle troubleshooting, variable refrigerant flow (VRF) installation, and preventive maintenance for commercial facilities.",
+    iconBg: "bg-emerald-50 text-[#108A00]"
+  },
+  {
+    id: 'course-3',
+    title: "Certified 6G High-Pressure Pipe Welding",
+    provider: "Vocational Skills Council",
+    category: "Metal & Fabrication",
+    duration: "6 Weeks (60 Hours)",
     level: "Intermediate",
-    image: "bg-green-100"
-  },
-  {
-    title: "Construction Safety OSHA 30",
-    institute: "Safety First Org",
-    category: "Safety",
-    duration: "4 Weeks",
-    level: "All Levels",
-    image: "bg-yellow-100"
-  },
-  {
-    title: "Modern Plumbing Techniques",
-    institute: "TradeSkills Center",
-    category: "Technical",
-    duration: "10 Weeks",
-    level: "Intermediate",
-    image: "bg-purple-100"
-  },
-  {
-    title: "Digital Literacy for Workers",
-    institute: "FutureReady",
-    category: "Digital",
-    duration: "6 Weeks",
-    level: "Beginner",
-    image: "bg-red-100"
+    language: "Urdu & English",
+    delivery: "Accredited Lab Practical",
+    description: "Intensive 6G TIG and SMAW pipe welding training adhering to ASME Section IX standards, preparing certified craftsmen for oil & gas contracts.",
+    iconBg: "bg-amber-50 text-amber-600"
   }
 ];
 
 export default function Training() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Use scroll position to drive horizontal movement
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const xMove = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
+  const [activeCourseModal, setActiveCourseModal] = useState<Course | null>(null);
 
   return (
-    <section ref={containerRef} className="py-24 bg-gray-50/50 overflow-hidden border-t border-gray-100 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-2xl"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Learn Skills That Improve Your <span className="text-primary">Opportunities.</span>
+    <section id="training" className="py-16 sm:py-20 bg-white border-b border-[#DCE5DA]/70">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EFF8EC] text-[#108A00] text-xs font-semibold uppercase tracking-wider mb-2">
+              Vocational & Professional Up-skilling
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight">
+              Accredited Training & Certifications
             </h2>
-            <p className="text-gray-600">
-              Discover courses and training from registered institutes to level up your career and stand out to employers.
+            <p className="text-sm sm:text-base text-[#526057] mt-1.5">
+              Acquire certified trade qualifications recognized by domestic companies and overseas recruiters. <span className="text-xs bg-[#F7F9F7] border border-[#DCE5DA] px-2 py-0.5 rounded text-[#526057] font-medium">Sample course offerings</span>
             </p>
-          </motion.div>
-          <motion.button 
-             initial={{ opacity: 0, x: 20 }}
-             whileInView={{ opacity: 1, x: 0 }}
-             viewport={{ once: true }}
-             className="text-primary font-medium hover:text-primary-hover flex items-center gap-2 group whitespace-nowrap"
+          </div>
+
+          <a
+            href="#services"
+            className="hidden md:inline-flex items-center gap-2 text-sm font-semibold text-[#108A00] hover:text-[#0B6B00] transition-colors group"
           >
-            View All Courses <ArrowRight size={18} className="transform group-hover:translate-x-1 transition-transform" />
-          </motion.button>
+            <span>Explore Mobility Programs</span>
+            <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
+          </a>
         </div>
+
+        {/* Stable 3-Card Desktop Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {sampleCourses.map((course) => (
+            <motion.article
+              key={course.id}
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35 }}
+              className="bg-white rounded-2xl p-6 border border-[#DCE5DA] hover:border-[#108A00]/40 hover:shadow-[0_8px_24px_rgba(23,33,27,0.06)] transition-all flex flex-col justify-between group"
+            >
+              <div>
+                {/* Category & Badge */}
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-xs font-semibold text-[#108A00] bg-[#EFF8EC] px-2.5 py-1 rounded-md">
+                    {course.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#526057]">
+                    <ShieldCheck size={13} className="text-[#108A00]" /> Accredited
+                  </span>
+                </div>
+
+                {/* Title */}
+                <h3 className="text-lg font-bold text-[#17211B] group-hover:text-[#108A00] transition-colors leading-snug mb-2">
+                  {course.title}
+                </h3>
+
+                {/* Institute */}
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#526057] mb-4">
+                  <BookOpen size={14} className="text-[#108A00]" />
+                  <span>{course.provider}</span>
+                </div>
+
+                {/* Metadata Box */}
+                <div className="bg-[#F7F9F7] p-3 rounded-xl border border-[#DCE5DA]/60 space-y-1.5 text-xs text-[#526057] mb-5">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1 text-[#17211B] font-medium">
+                      <Clock size={12} className="text-[#108A00]" /> {course.duration}
+                    </span>
+                    <span className="text-[11px] bg-white border border-[#DCE5DA] px-2 py-0.5 rounded font-medium">
+                      {course.level}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#DCE5DA]/40">
+                    <span>Lang: <strong>{course.language}</strong></span>
+                    <span>{course.delivery}</span>
+                  </div>
+                </div>
+
+                {/* Description snippet */}
+                <p className="text-xs text-[#526057] line-clamp-2 leading-relaxed mb-4">
+                  {course.description}
+                </p>
+              </div>
+
+              {/* Action Button */}
+              <div className="pt-4 border-t border-[#DCE5DA]/60 mt-auto flex items-center justify-between">
+                <span className="text-[11px] text-[#526057]">External partner referral</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveCourseModal(course)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#108A00] hover:text-[#0B6B00] py-1.5 px-3 rounded-lg hover:bg-[#EFF8EC] transition-colors"
+                >
+                  <span>Course Details</span>
+                  <ExternalLink size={13} />
+                </button>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+
+        {/* Disclaimer Notice */}
+        <div className="mt-8 p-4 bg-[#F7F9F7] rounded-xl border border-[#DCE5DA] text-xs text-[#526057] text-center max-w-2xl mx-auto">
+          <strong>Transparency Notice:</strong> Training modules are conducted by certified affiliated institutions. Enrolment and external certifications are subject to provider admission criteria.
+        </div>
+
       </div>
 
-      {/* Horizontal Scrolling Carousel */}
-      <div className="relative w-full">
-        <motion.div 
-          style={{ x: xMove }}
-          className="flex gap-6 px-4 sm:px-6 lg:px-8 w-[200vw] lg:w-[150vw]"
-        >
-          {courses.map((course, idx) => (
+      {/* Modal Dialog */}
+      <AnimatePresence>
+        {activeCourseModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
             <motion.div
-              key={idx}
-              whileHover={{ y: -10, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" }}
-              className="bg-white rounded-2xl border border-gray-100 overflow-hidden w-80 shrink-0 flex flex-col transition-all duration-300"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#DCE5DA] relative"
             >
-              {/* Image Placeholder */}
-              <div className={`h-40 w-full ${course.image} relative overflow-hidden group`}>
-                <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors"></div>
-                <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-gray-800">
-                  {course.category}
-                </div>
+              <button
+                type="button"
+                onClick={() => setActiveCourseModal(null)}
+                aria-label="Close modal"
+                className="absolute top-5 right-5 p-1.5 text-[#526057] hover:text-[#17211B] rounded-lg hover:bg-[#F7F9F7]"
+              >
+                <X size={20} />
+              </button>
+
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EFF8EC] text-[#108A00] text-xs font-semibold mb-3">
+                <Award size={14} /> Certified Vocational Curriculum
               </div>
-              
-              <div className="p-6 flex flex-col flex-grow">
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                  <BookOpen size={14} /> {course.institute}
-                </div>
-                <h3 className="font-bold text-gray-900 text-lg mb-4 line-clamp-2">{course.title}</h3>
-                
-                <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1 text-xs text-gray-600">
-                      <Clock size={12} /> {course.duration}
-                    </div>
-                    <span className="text-xs font-medium text-gray-800">{course.level}</span>
-                  </div>
-                  <button className="text-primary text-sm font-medium hover:underline">Learn More</button>
-                </div>
+
+              <h3 className="text-xl font-bold text-[#17211B] leading-snug">{activeCourseModal.title}</h3>
+              <p className="text-sm font-medium text-[#526057] mt-1">{activeCourseModal.provider}</p>
+
+              <div className="bg-[#F7F9F7] rounded-xl p-4 my-4 border border-[#DCE5DA] space-y-2 text-xs text-[#17211B]">
+                <p><strong>Duration & Hours:</strong> {activeCourseModal.duration}</p>
+                <p><strong>Language of Instruction:</strong> {activeCourseModal.language}</p>
+                <p><strong>Delivery Format:</strong> {activeCourseModal.delivery}</p>
+                <p><strong>Target Level:</strong> {activeCourseModal.level}</p>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#526057] leading-relaxed mb-6">
+                {activeCourseModal.description}
+              </p>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveCourseModal(null)}
+                  className="flex-1 bg-[#108A00] text-white py-2.5 rounded-full text-sm font-semibold hover:bg-[#0B6B00] transition-colors"
+                >
+                  Close Preview
+                </button>
               </div>
             </motion.div>
-          ))}
-        </motion.div>
-      </div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

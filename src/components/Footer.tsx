@@ -1,73 +1,118 @@
-import { Globe } from "lucide-react";
+import { Globe, ShieldCheck } from "lucide-react";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
+
   return (
-    <footer className="bg-[#1e1e1e] text-gray-300 py-16 border-t border-gray-800">
+    <footer className="bg-[#17251B] text-gray-300 py-14 border-t border-[#233527]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
           
-          {/* Brand Col */}
-          <div className="lg:col-span-2">
-            <span className="text-2xl font-bold text-white tracking-tight mb-4 block">AllahDeen Global</span>
-            <p className="text-gray-400 text-sm mb-6 max-w-sm">
-              The premier professional marketplace connecting skilled workers, employers, and training institutes globally.
+          {/* Brand Col (4 cols) */}
+          <div className="lg:col-span-4">
+            <span className="text-2xl font-bold text-white tracking-tight mb-3 block">
+              AllahDeen<span className="text-[#108A00]">Global</span>
+            </span>
+            <p className="text-gray-400 text-xs sm:text-sm mb-5 leading-relaxed max-w-sm">
+              Connecting verified skilled workers, direct employers, and accredited training institutes across Pakistan and international corridors.
             </p>
-            <div className="flex gap-4">
-              <a href="#" className="text-gray-400 hover:text-white transition-colors"><span>FB</span></a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors"><span>TW</span></a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors"><span>LI</span></a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors"><span>IG</span></a>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#233527] text-[#108A00] text-xs font-semibold">
+              <ShieldCheck size={14} />
+              <span>Standard Verification Compliant</span>
             </div>
           </div>
 
-          {/* Links Cols */}
-          <div>
-            <h4 className="text-white font-semibold mb-4">For Workers</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">Find Jobs</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Build Profile</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Training</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Career Resources</a></li>
+          {/* Directory Links (3 cols) */}
+          <div className="lg:col-span-3">
+            <h4 className="text-white text-sm font-semibold mb-3.5 tracking-wide uppercase">
+              Marketplace Navigation
+            </h4>
+            <ul className="space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <a href="#jobs" className="text-gray-400 hover:text-white transition-colors">
+                  Featured Opportunities
+                </a>
+              </li>
+              <li>
+                <a href="#talent" className="text-gray-400 hover:text-white transition-colors">
+                  Verified Talent Directory
+                </a>
+              </li>
+              <li>
+                <a href="#training" className="text-gray-400 hover:text-white transition-colors">
+                  Accredited Training Modules
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="text-gray-400 hover:text-white transition-colors">
+                  Mobility & Attestation Services
+                </a>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-white font-semibold mb-4">For Employers</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">Post a Job</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Find Talent</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Manage Projects</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Employer Dashboard</a></li>
+          {/* Journeys (3 cols) */}
+          <div className="lg:col-span-3">
+            <h4 className="text-white text-sm font-semibold mb-3.5 tracking-wide uppercase">
+              Platform & Process
+            </h4>
+            <ul className="space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <a href="#how-it-works" className="text-gray-400 hover:text-white transition-colors">
+                  How It Works (Talent & Employers)
+                </a>
+              </li>
+              <li>
+                <a href="#trust" className="text-gray-400 hover:text-white transition-colors">
+                  Trust & Verification Standards
+                </a>
+              </li>
+              <li>
+                <span className="text-gray-500 cursor-not-allowed">
+                  Employer Recruitment Portal (Upcoming)
+                </span>
+              </li>
+              <li>
+                <span className="text-gray-500 cursor-not-allowed">
+                  Worker Skill Vault (Upcoming)
+                </span>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-white font-semibold mb-4">Company</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-4">Support</h4>
-            <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Trust & Safety</a></li>
+          {/* Legal / Policy (2 cols) */}
+          <div className="lg:col-span-2">
+            <h4 className="text-white text-sm font-semibold mb-3.5 tracking-wide uppercase">
+              Policy & Safety
+            </h4>
+            <ul className="space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <a href="#trust" className="text-gray-400 hover:text-white transition-colors">
+                  Verification Disclosure
+                </a>
+              </li>
+              <li>
+                <span className="text-gray-500 cursor-not-allowed">
+                  Terms of Service (Draft)
+                </span>
+              </li>
+              <li>
+                <span className="text-gray-500 cursor-not-allowed">
+                  Privacy Policy (Draft)
+                </span>
+              </li>
             </ul>
           </div>
 
         </div>
 
-        <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-          <p>&copy; {2024} AllahDeen Global. All rights reserved.</p>
+        {/* Bottom copyright and language */}
+        <div className="border-t border-[#233527] pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-400">
+          <p>&copy; {CURRENT_YEAR} AllahDeen Global. All rights reserved.</p>
           <div className="flex items-center gap-2">
-            <Globe size={16} />
-            <span>English (US)</span>
+            <Globe size={14} className="text-[#108A00]" />
+            <span>English (US) • Urdu / RTL Support Prepared</span>
           </div>
         </div>
       </div>
