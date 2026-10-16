@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Clock, ExternalLink, ShieldCheck, ArrowRight, Award, X } from 'lucide-react';
+import SpatialCard3D from './SpatialCard3D';
+import KineticText from './KineticText';
 
 interface Course {
   id: string;
@@ -58,19 +60,25 @@ export default function Training() {
   const [activeCourseModal, setActiveCourseModal] = useState<Course | null>(null);
 
   return (
-    <section id="training" className="py-16 sm:py-20 bg-white border-b border-[#DCE5DA]/70">
+    <section id="training" className="py-20 sm:py-28 bg-white border-b border-[#DCE5DA]/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        {/* Header with Kinetic Typography */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EFF8EC] text-[#108A00] text-xs font-semibold uppercase tracking-wider mb-2">
               Vocational & Professional Up-skilling
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight">
-              Accredited Training & Certifications
-            </h2>
-            <p className="text-sm sm:text-base text-[#526057] mt-1.5">
+            <div>
+              <KineticText
+                tag="h2"
+                text="Accredited Training & Certifications"
+                highlightWord="Certifications"
+                highlightClass="text-[#108A00]"
+                className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight"
+              />
+            </div>
+            <p className="text-sm sm:text-base text-[#526057] mt-2">
               Acquire certified trade qualifications recognized by domestic companies and overseas recruiters. <span className="text-xs bg-[#F7F9F7] border border-[#DCE5DA] px-2 py-0.5 rounded text-[#526057] font-medium">Sample course offerings</span>
             </p>
           </div>
@@ -84,74 +92,71 @@ export default function Training() {
           </a>
         </div>
 
-        {/* Stable 3-Card Desktop Grid */}
+        {/* Stable 3-Card Desktop Grid with 3D Tilt */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {sampleCourses.map((course) => (
-            <motion.article
-              key={course.id}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35 }}
-              className="bg-white rounded-2xl p-6 border border-[#DCE5DA] hover:border-[#108A00]/40 hover:shadow-[0_8px_24px_rgba(23,33,27,0.06)] transition-all flex flex-col justify-between group"
-            >
-              <div>
-                {/* Category & Badge */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-semibold text-[#108A00] bg-[#EFF8EC] px-2.5 py-1 rounded-md">
-                    {course.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#526057]">
-                    <ShieldCheck size={13} className="text-[#108A00]" /> Accredited
-                  </span>
-                </div>
-
-                {/* Title */}
-                <h3 className="text-lg font-bold text-[#17211B] group-hover:text-[#108A00] transition-colors leading-snug mb-2">
-                  {course.title}
-                </h3>
-
-                {/* Institute */}
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[#526057] mb-4">
-                  <BookOpen size={14} className="text-[#108A00]" />
-                  <span>{course.provider}</span>
-                </div>
-
-                {/* Metadata Box */}
-                <div className="bg-[#F7F9F7] p-3 rounded-xl border border-[#DCE5DA]/60 space-y-1.5 text-xs text-[#526057] mb-5">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1 text-[#17211B] font-medium">
-                      <Clock size={12} className="text-[#108A00]" /> {course.duration}
+            <SpatialCard3D key={course.id} maxTilt={7} depth={14}>
+              <article
+                className="bg-white rounded-2xl p-6 border border-[#DCE5DA] hover:border-[#108A00]/40 shadow-[0_4px_16px_rgba(23,33,27,0.04)] hover:shadow-[0_16px_36px_rgba(23,33,27,0.10)] transition-all flex flex-col justify-between h-full group"
+              >
+                <div>
+                  {/* Category & Badge */}
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-semibold text-[#108A00] bg-[#EFF8EC] px-2.5 py-1 rounded-md">
+                      {course.category}
                     </span>
-                    <span className="text-[11px] bg-white border border-[#DCE5DA] px-2 py-0.5 rounded font-medium">
-                      {course.level}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#526057]">
+                      <ShieldCheck size={13} className="text-[#108A00]" /> Accredited
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#DCE5DA]/40">
-                    <span>Lang: <strong>{course.language}</strong></span>
-                    <span>{course.delivery}</span>
+
+                  {/* Title */}
+                  <h3 className="text-lg font-bold text-[#17211B] group-hover:text-[#108A00] transition-colors leading-snug mb-2">
+                    {course.title}
+                  </h3>
+
+                  {/* Institute */}
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#526057] mb-4">
+                    <BookOpen size={14} className="text-[#108A00]" />
+                    <span>{course.provider}</span>
                   </div>
+
+                  {/* Metadata Box */}
+                  <div className="bg-[#F7F9F7] p-3 rounded-xl border border-[#DCE5DA]/60 space-y-1.5 text-xs text-[#526057] mb-5">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1 text-[#17211B] font-medium">
+                        <Clock size={12} className="text-[#108A00]" /> {course.duration}
+                      </span>
+                      <span className="text-[11px] bg-white border border-[#DCE5DA] px-2 py-0.5 rounded font-medium">
+                        {course.level}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#DCE5DA]/40">
+                      <span>Lang: <strong>{course.language}</strong></span>
+                      <span>{course.delivery}</span>
+                    </div>
+                  </div>
+
+                  {/* Description snippet */}
+                  <p className="text-xs text-[#526057] line-clamp-2 leading-relaxed mb-4">
+                    {course.description}
+                  </p>
                 </div>
 
-                {/* Description snippet */}
-                <p className="text-xs text-[#526057] line-clamp-2 leading-relaxed mb-4">
-                  {course.description}
-                </p>
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-4 border-t border-[#DCE5DA]/60 mt-auto flex items-center justify-between">
-                <span className="text-[11px] text-[#526057]">External partner referral</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveCourseModal(course)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#108A00] hover:text-[#0B6B00] py-1.5 px-3 rounded-lg hover:bg-[#EFF8EC] transition-colors"
-                >
-                  <span>Course Details</span>
-                  <ExternalLink size={13} />
-                </button>
-              </div>
-            </motion.article>
+                {/* Action Button */}
+                <div className="pt-4 border-t border-[#DCE5DA]/60 mt-auto flex items-center justify-between">
+                  <span className="text-[11px] text-[#526057]">External partner referral</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveCourseModal(course)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#108A00] hover:text-[#0B6B00] py-1.5 px-3 rounded-lg hover:bg-[#EFF8EC] transition-colors"
+                  >
+                    <span>Course Details</span>
+                    <ExternalLink size={13} />
+                  </button>
+                </div>
+              </article>
+            </SpatialCard3D>
           ))}
         </div>
 

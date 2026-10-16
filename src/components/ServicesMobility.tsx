@@ -1,6 +1,18 @@
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Plane, FileText, CheckCircle2, ShieldAlert, ArrowRight, Globe2 } from 'lucide-react';
+import KineticText from './KineticText';
 
 export default function ServicesMobility() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "center center"]
+  });
+
+  const sectionScale = useTransform(scrollYProgress, [0, 1], [0.97, 1]);
+  const sectionOpacity = useTransform(scrollYProgress, [0, 0.8], [0.4, 1]);
+
   const businessServices = [
     {
       title: "Document Attestation & Verification Guidance",
@@ -35,18 +47,27 @@ export default function ServicesMobility() {
   ];
 
   return (
-    <section id="services" className="py-16 sm:py-20 bg-[#F7F9F7] border-b border-[#DCE5DA]/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="services" ref={containerRef} className="py-20 sm:py-28 bg-[#F7F9F7] border-b border-[#DCE5DA]/70 overflow-hidden">
+      <motion.div
+        style={{ scale: sectionScale, opacity: sectionOpacity }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         
-        {/* Section Header */}
-        <div className="max-w-3xl mb-12">
+        {/* Section Header with Kinetic Typography */}
+        <div className="max-w-3xl mb-14">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EFF8EC] text-[#108A00] text-xs font-semibold uppercase tracking-wider mb-2">
             Cross-Border Support
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight">
-            Services & Global Mobility Pathways
-          </h2>
-          <p className="text-sm sm:text-base text-[#526057] mt-2 leading-relaxed">
+          <div>
+            <KineticText
+              tag="h2"
+              text="Services & Global Mobility Pathways"
+              highlightWord="Pathways"
+              highlightClass="text-[#108A00]"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight"
+            />
+          </div>
+          <p className="text-sm sm:text-base text-[#526057] mt-3 leading-relaxed">
             Transparent support services designed to streamline candidate relocation, employer compliance, and verified overseas work permits.
           </p>
         </div>
@@ -55,9 +76,9 @@ export default function ServicesMobility() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Column 1: Business & Contractor Services (6 cols) */}
-          <div className="lg:col-span-6 bg-white rounded-2xl p-6 sm:p-7 border border-[#DCE5DA] shadow-[0_4px_20px_rgba(23,33,27,0.04)]">
+          <div className="lg:col-span-6 bg-white rounded-2xl p-6 sm:p-8 border border-[#DCE5DA] shadow-[0_8px_30px_rgba(23,33,27,0.06)] hover:shadow-[0_16px_40px_rgba(23,33,27,0.10)] transition-all">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#DCE5DA]/70">
-              <div className="w-10 h-10 rounded-xl bg-[#EFF8EC] text-[#108A00] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#EFF8EC] text-[#108A00] flex items-center justify-center shrink-0 shadow-xs">
                 <FileText size={20} />
               </div>
               <div>
@@ -68,7 +89,7 @@ export default function ServicesMobility() {
 
             <div className="space-y-4 mb-6">
               {businessServices.map((service, idx) => (
-                <div key={idx} className="p-4 bg-[#F7F9F7] rounded-xl border border-[#DCE5DA]/60">
+                <div key={idx} className="p-4 bg-[#F7F9F7] rounded-xl border border-[#DCE5DA]/60 hover:border-[#108A00]/30 transition-colors">
                   <div className="flex items-center gap-2 mb-1.5">
                     <CheckCircle2 size={16} className="text-[#108A00] shrink-0" />
                     <h4 className="text-sm font-bold text-[#17211B]">{service.title}</h4>
@@ -90,9 +111,9 @@ export default function ServicesMobility() {
           </div>
 
           {/* Column 2: International Mobility & Visa Corridors (6 cols) */}
-          <div className="lg:col-span-6 bg-white rounded-2xl p-6 sm:p-7 border border-[#DCE5DA] shadow-[0_4px_20px_rgba(23,33,27,0.04)]">
+          <div className="lg:col-span-6 bg-white rounded-2xl p-6 sm:p-8 border border-[#DCE5DA] shadow-[0_8px_30px_rgba(23,33,27,0.06)] hover:shadow-[0_16px_40px_rgba(23,33,27,0.10)] transition-all">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#DCE5DA]/70">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-xs">
                 <Plane size={20} />
               </div>
               <div>
@@ -101,35 +122,43 @@ export default function ServicesMobility() {
               </div>
             </div>
 
-            {/* Muted Destination Route SVG Illustration */}
+            {/* Destination Route SVG Illustration */}
             <div className="p-4 bg-[#F7F9F7] rounded-xl border border-[#DCE5DA]/60 mb-5 relative overflow-hidden">
               <div className="flex justify-between items-center mb-3">
                 <span className="text-xs font-bold text-[#17211B] flex items-center gap-1.5">
                   <Globe2 size={14} className="text-[#108A00]" />
                   <span>Deployment Routes</span>
                 </span>
-                <span className="text-[10px] bg-white border border-[#DCE5DA] px-2 py-0.5 rounded text-[#526057]">
+                <span className="text-[10px] bg-white border border-[#DCE5DA] px-2 py-0.5 rounded text-[#526057] font-semibold">
                   Planned Scope
                 </span>
               </div>
 
-              {/* Muted Route Path */}
+              {/* Animated Route Path */}
               <div className="py-2">
                 <svg className="w-full h-16 text-[#108A00]" viewBox="0 0 360 60" fill="none">
                   <circle cx="30" cy="30" r="6" fill="#108A00" />
                   <text x="30" y="50" textAnchor="middle" fill="#17211B" fontSize="10" fontWeight="bold">Pakistan</text>
                   
-                  <path
-                    d="M36 30 C 100 10, 160 10, 200 30"
+                  <motion.path
+                    initial={{ pathLength: 0 }}
+                    whileInView={{ pathLength: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    d="M 36 30 C 100 10, 160 10, 200 30"
                     stroke="#108A00"
-                    strokeWidth="2"
+                    strokeWidth="2.5"
                     strokeDasharray="4 4"
                   />
                   <circle cx="200" cy="30" r="5" fill="#108A00" />
                   <text x="200" y="50" textAnchor="middle" fill="#526057" fontSize="10" fontWeight="600">GCC / Middle East</text>
 
-                  <path
-                    d="M206 30 C 260 10, 300 10, 330 30"
+                  <motion.path
+                    initial={{ pathLength: 0 }}
+                    whileInView={{ pathLength: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.4, delay: 0.3, ease: "easeOut" }}
+                    d="M 206 30 C 260 10, 300 10, 330 30"
                     stroke="#DCE5DA"
                     strokeWidth="2"
                     strokeDasharray="3 3"
@@ -170,7 +199,7 @@ export default function ServicesMobility() {
           </div>
 
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
+import KineticText from './KineticText';
 
 export default function FinalCTA() {
   return (
-    <section className="py-20 bg-gradient-to-b from-white to-[#EFF8EC]/70 relative overflow-hidden">
+    <section className="py-24 bg-gradient-to-b from-white to-[#EFF8EC]/80 relative overflow-hidden">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -16,9 +17,15 @@ export default function FinalCTA() {
             <span>Verified Marketplace Opportunity</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#17211B] mb-5 tracking-tight leading-tight">
-            Your Next Career or Hiring Milestone <span className="text-[#108A00]">Starts Here.</span>
-          </h2>
+          <div className="mb-5">
+            <KineticText
+              tag="h2"
+              text="Your Next Career or Hiring Milestone Starts Here."
+              highlightWord="Here."
+              highlightClass="text-[#108A00]"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#17211B] tracking-tight leading-tight justify-center"
+            />
+          </div>
           
           <p className="text-base sm:text-lg text-[#526057] mb-8 max-w-2xl mx-auto leading-relaxed">
             Connect with certified trade specialists, explore direct corporate contracts, or advance your career with accredited vocational skills.

@@ -1,4 +1,6 @@
 import { ShieldCheck, UserCheck, Building2, Lock, HelpCircle } from 'lucide-react';
+import SpatialCard3D from './SpatialCard3D';
+import KineticText from './KineticText';
 
 export default function TrustVerification() {
   const pillars = [
@@ -29,52 +31,59 @@ export default function TrustVerification() {
   ];
 
   return (
-    <section id="trust" className="py-16 sm:py-20 bg-white border-b border-[#DCE5DA]/70">
+    <section id="trust" className="py-20 sm:py-28 bg-white border-b border-[#DCE5DA]/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EFF8EC] text-[#108A00] text-xs font-semibold uppercase tracking-wider mb-2">
             Safety & Verification Standards
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight">
-            Trust & Credibility Explained
-          </h2>
-          <p className="text-sm sm:text-base text-[#526057] mt-2">
+          <div>
+            <KineticText
+              tag="h2"
+              text="Trust & Credibility Explained"
+              highlightWord="Credibility"
+              highlightClass="text-[#108A00]"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#17211B] tracking-tight justify-center"
+            />
+          </div>
+          <p className="text-sm sm:text-base text-[#526057] mt-3">
             We hold both candidates and employers to clear verification criteria, ensuring genuine job opportunities and authentic talent.
           </p>
         </div>
 
-        {/* 4 Pillars Grid */}
+        {/* 4 Pillars Grid with 3D Tilt */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
           {pillars.map((pillar, idx) => (
-            <div
-              key={idx}
-              className="bg-[#F7F9F7] rounded-2xl p-6 border border-[#DCE5DA] hover:border-[#108A00]/40 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white border border-[#DCE5DA] flex items-center justify-center mb-4 shadow-xs">
-                  {pillar.icon}
+            <SpatialCard3D key={idx} maxTilt={7} depth={12}>
+              <div
+                className="bg-[#F7F9F7] rounded-2xl p-6 border border-[#DCE5DA] hover:border-[#108A00]/40 shadow-xs hover:shadow-[0_12px_28px_rgba(23,33,27,0.08)] transition-all flex flex-col justify-between h-full"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-white border border-[#DCE5DA] flex items-center justify-center mb-4 shadow-xs">
+                    {pillar.icon}
+                  </div>
+                  
+                  <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#108A00] bg-[#EFF8EC] px-2 py-0.5 rounded mb-2">
+                    <span>Badge: {pillar.badge}</span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-[#17211B] mb-2 leading-snug">
+                    {pillar.title}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[#526057] leading-relaxed">
+                    {pillar.desc}
+                  </p>
                 </div>
-                
-                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#108A00] bg-[#EFF8EC] px-2 py-0.5 rounded mb-2">
-                  <span>Badge: {pillar.badge}</span>
+
+                <div className="pt-4 border-t border-[#DCE5DA]/60 mt-4 text-[11px] text-[#526057] flex items-center gap-1">
+                  <HelpCircle size={13} className="text-[#108A00] shrink-0" />
+                  <span>Standard verification policy</span>
                 </div>
-
-                <h3 className="text-base font-bold text-[#17211B] mb-2 leading-snug">
-                  {pillar.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[#526057] leading-relaxed">
-                  {pillar.desc}
-                </p>
               </div>
-
-              <div className="pt-4 border-t border-[#DCE5DA]/60 mt-4 text-[11px] text-[#526057] flex items-center gap-1">
-                <HelpCircle size={13} className="text-[#108A00] shrink-0" />
-                <span>Standard verification policy</span>
-              </div>
-            </div>
+            </SpatialCard3D>
           ))}
         </div>
 

@@ -8,6 +8,7 @@ import JobSeeker from './components/JobSeeker';
 import Employer from './components/Employer';
 import Training from './components/Training';
 import ServicesMobility from './components/ServicesMobility';
+import Testimonials from './components/Testimonials';
 import TrustVerification from './components/TrustVerification';
 import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
@@ -46,10 +47,13 @@ function App() {
         {/* 10. Light Services & Global Mobility Corridors */}
         <ServicesMobility />
 
-        {/* 11. Truthful Trust & Verification System */}
+        {/* 11. Authenticated Video & Written Testimonials */}
+        <Testimonials />
+
+        {/* 12. Truthful Trust & Verification System */}
         <TrustVerification />
 
-        {/* 12. Final Dual-Action Call to Action */}
+        {/* 13. Final Dual-Action Call to Action */}
         <FinalCTA />
       </main>
 

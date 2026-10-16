@@ -64,6 +64,11 @@ export default function Footer() {
                 </a>
               </li>
               <li>
+                <a href="#testimonials" className="text-gray-400 hover:text-white transition-colors">
+                  Case Studies & Video Stories
+                </a>
+              </li>
+              <li>
                 <a href="#trust" className="text-gray-400 hover:text-white transition-colors">
                   Trust & Verification Standards
                 </a>

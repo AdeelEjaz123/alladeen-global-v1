@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, ShieldCheck, CheckCircle2, ArrowRight, X } from 'lucide-react';
+import SpatialCard3D from './SpatialCard3D';
 
 interface Talent {
   id: string;
@@ -104,71 +105,68 @@ export default function FeaturedTalent() {
         {/* Talent Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {sampleTalent.map((person) => (
-            <motion.div
-              key={person.id}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35 }}
-              className="bg-white rounded-2xl p-5 border border-[#DCE5DA] hover:border-[#108A00]/40 hover:shadow-[0_8px_24px_rgba(23,33,27,0.06)] transition-all flex flex-col justify-between group"
-            >
-              <div>
-                {/* Profile Header */}
-                <div className="flex items-center gap-3.5 mb-3.5">
-                  <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#108A00]/15 to-[#EFF8EC] border-2 border-white shadow-xs flex items-center justify-center font-bold text-[#108A00] text-base shrink-0">
-                    {person.initials}
+            <SpatialCard3D key={person.id} maxTilt={8} depth={15}>
+              <div
+                className="bg-white rounded-2xl p-5 border border-[#DCE5DA] hover:border-[#108A00]/40 shadow-[0_4px_16px_rgba(23,33,27,0.04)] hover:shadow-[0_12px_32px_rgba(23,33,27,0.10)] transition-all flex flex-col justify-between h-full group"
+              >
+                <div>
+                  {/* Profile Header */}
+                  <div className="flex items-center gap-3.5 mb-3.5">
+                    <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#108A00]/15 to-[#EFF8EC] border-2 border-white shadow-xs flex items-center justify-center font-bold text-[#108A00] text-base shrink-0">
+                      {person.initials}
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-[#17211B] text-base group-hover:text-[#108A00] transition-colors leading-tight">
+                        {person.name}
+                      </h3>
+                      <p className="text-xs text-[#526057] mt-0.5 leading-snug font-medium line-clamp-1">
+                        {person.role}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-[#17211B] text-base group-hover:text-[#108A00] transition-colors leading-tight">
-                      {person.name}
-                    </h3>
-                    <p className="text-xs text-[#526057] mt-0.5 leading-snug font-medium line-clamp-1">
-                      {person.role}
-                    </p>
+
+                  {/* Verification badge */}
+                  <div className="inline-flex items-center gap-1.5 bg-[#EFF8EC] text-[#108A00] text-[11px] font-semibold px-2.5 py-1 rounded-md mb-3 w-full">
+                    <ShieldCheck size={13} className="shrink-0" />
+                    <span className="truncate">{person.verificationBadge}</span>
+                  </div>
+
+                  {/* Experience & Availability */}
+                  <div className="space-y-1.5 text-xs text-[#526057] mb-3.5 bg-[#F7F9F7] p-2.5 rounded-xl border border-[#DCE5DA]/50">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-[#17211B]">{person.experience}</span>
+                      <span className="text-[11px] font-semibold text-[#108A00] flex items-center gap-1">
+                        <CheckCircle2 size={11} /> {person.availability}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-[#526057] pt-1 border-t border-[#DCE5DA]/40">
+                      <MapPin size={12} className="text-[#108A00]" />
+                      <span className="truncate">{person.location}</span>
+                    </div>
+                  </div>
+
+                  {/* Skills */}
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    {person.skills.map(skill => (
+                      <span key={skill} className="bg-white border border-[#DCE5DA] text-[#17211B] text-[11px] font-medium px-2 py-0.5 rounded">
+                        {skill}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
-                {/* Verification badge */}
-                <div className="inline-flex items-center gap-1.5 bg-[#EFF8EC] text-[#108A00] text-[11px] font-semibold px-2.5 py-1 rounded-md mb-3 w-full">
-                  <ShieldCheck size={13} className="shrink-0" />
-                  <span className="truncate">{person.verificationBadge}</span>
-                </div>
-
-                {/* Experience & Availability */}
-                <div className="space-y-1.5 text-xs text-[#526057] mb-3.5 bg-[#F7F9F7] p-2.5 rounded-xl border border-[#DCE5DA]/50">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#17211B]">{person.experience}</span>
-                    <span className="text-[11px] font-semibold text-[#108A00] flex items-center gap-1">
-                      <CheckCircle2 size={11} /> {person.availability}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 text-[#526057] pt-1 border-t border-[#DCE5DA]/40">
-                    <MapPin size={12} className="text-[#108A00]" />
-                    <span className="truncate">{person.location}</span>
-                  </div>
-                </div>
-
-                {/* Skills */}
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {person.skills.map(skill => (
-                    <span key={skill} className="bg-white border border-[#DCE5DA] text-[#17211B] text-[11px] font-medium px-2 py-0.5 rounded">
-                      {skill}
-                    </span>
-                  ))}
+                {/* Action Button */}
+                <div className="pt-3 border-t border-[#DCE5DA]/60 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTalentModal(person)}
+                    className="w-full bg-white hover:bg-[#EFF8EC] border border-[#DCE5DA] hover:border-[#108A00] text-[#17211B] hover:text-[#108A00] py-2 rounded-xl text-xs font-semibold transition-all text-center focus:outline-none"
+                  >
+                    View Profile Preview
+                  </button>
                 </div>
               </div>
-
-              {/* Action Button */}
-              <div className="pt-3 border-t border-[#DCE5DA]/60 mt-auto">
-                <button
-                  type="button"
-                  onClick={() => setActiveTalentModal(person)}
-                  className="w-full bg-white hover:bg-[#EFF8EC] border border-[#DCE5DA] hover:border-[#108A00] text-[#17211B] hover:text-[#108A00] py-2 rounded-xl text-xs font-semibold transition-all text-center focus:outline-none"
-                >
-                  View Profile Preview
-                </button>
-              </div>
-            </motion.div>
+            </SpatialCard3D>
           ))}
         </div>
 

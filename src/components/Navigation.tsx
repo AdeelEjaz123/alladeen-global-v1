@@ -90,6 +90,13 @@ export default function Navigation() {
                       How It Works
                     </a>
                     <a
+                      href="#testimonials"
+                      onClick={() => setIsExploreOpen(false)}
+                      className="block px-4 py-2 text-sm text-[#17211B] hover:bg-[#EFF8EC] hover:text-[#108A00] transition-colors"
+                    >
+                      Case Studies & Stories
+                    </a>
+                    <a
                       href="#trust"
                       onClick={() => setIsExploreOpen(false)}
                       className="block px-4 py-2 text-sm text-[#17211B] hover:bg-[#EFF8EC] hover:text-[#108A00] transition-colors"
@@ -200,6 +207,13 @@ export default function Navigation() {
                 className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
               >
                 How It Works
+              </a>
+              <a
+                href="#testimonials"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
+              >
+                Stories & Reviews
               </a>
               <div className="pt-4 border-t border-[#DCE5DA] flex flex-col gap-3">
                 <button
