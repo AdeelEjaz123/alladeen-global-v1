@@ -50,3 +50,8 @@ id_rsa.pub
 
 # Local notes / reviews
 AllahDeen_Global_Homepage_Review.md
+
+# Client documents / specs
+docs/
+docs
+*.docx
