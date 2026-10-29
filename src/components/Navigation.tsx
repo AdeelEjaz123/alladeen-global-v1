@@ -2,11 +2,22 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, Sparkles } from 'lucide-react';
 
-export default function Navigation() {
+type NavigationProps = {
+  isSignedIn: boolean;
+  isDashboard: boolean;
+  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onToggleDashboard: () => void;
+};
+
+export default function Navigation({
+  isSignedIn,
+  isDashboard,
+  onOpenAuth,
+  onToggleDashboard,
+}: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isExploreOpen, setIsExploreOpen] = useState(false);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,11 +26,6 @@ export default function Navigation() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const showNotice = (msg: string) => {
-    setAuthNotice(msg);
-    setTimeout(() => setAuthNotice(null), 3000);
-  };
 
   return (
     <motion.header
@@ -42,6 +48,7 @@ export default function Navigation() {
           </a>
 
           {/* Desktop Navigation */}
+          {!isDashboard && (
           <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-7">
             <a href="#jobs" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
               Find Work
@@ -112,28 +119,43 @@ export default function Navigation() {
               How It Works
             </a>
           </nav>
+          )}
 
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center space-x-4">
-            <button
-              onClick={() => showNotice("Candidate and employer authentication portal will be available in the upcoming release.")}
-              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium px-2 py-1"
-            >
-              Log In
-            </button>
-            <button
-              onClick={() => showNotice("Registration portal opening soon for verified workers and employers.")}
-              className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
-            >
-              Sign Up
-            </button>
-            <a
+            {isSignedIn ? (
+              <button
+                type="button"
+                onClick={onToggleDashboard}
+                className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
+              >
+                {isDashboard ? 'Back to Home' : 'Job Seeker Dashboard'}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium px-2 py-1"
+                >
+                  Log In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('signup')}
+                  className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
+            {!isDashboard && <a
               href="#talent"
               className="bg-[#108A00] hover:bg-[#0B6B00] text-white px-5 py-2.5 rounded-full font-medium transition-all transform hover:scale-[1.02] shadow-[0_2px_8px_rgba(16,138,0,0.2)] text-sm inline-flex items-center gap-1.5 focus:outline-none"
             >
               <Sparkles size={14} />
               Post a Job
-            </a>
+            </a>}
           </div>
 
           {/* Mobile Menu Button */}
@@ -149,20 +171,6 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Floating notice */}
-      <AnimatePresence>
-        {authNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-4 py-2 bg-[#17211B] text-white text-xs rounded-full shadow-lg z-50 text-center max-w-sm"
-          >
-            {authNotice}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
@@ -173,7 +181,7 @@ export default function Navigation() {
             className="lg:hidden bg-white border-t border-[#DCE5DA] overflow-hidden"
           >
             <div className="px-5 pt-3 pb-6 space-y-2">
-              <a
+              {!isDashboard && <><a
                 href="#jobs"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block px-3 py-2 text-base font-medium text-[#17211B] hover:bg-[#EFF8EC] rounded-lg"
@@ -215,23 +223,26 @@ export default function Navigation() {
               >
                 Stories & Reviews
               </a>
+              </>}
               <div className="pt-4 border-t border-[#DCE5DA] flex flex-col gap-3">
                 <button
+                  type="button"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    showNotice("Authentication portal is in prototype preparation.");
+                    if (isSignedIn) onToggleDashboard();
+                    else onOpenAuth('login');
                   }}
                   className="w-full text-center py-2 text-sm font-medium text-[#526057]"
                 >
-                  Log In / Sign Up
+                  {isSignedIn ? (isDashboard ? 'Back to Home' : 'Job Seeker Dashboard') : 'Log In / Sign Up'}
                 </button>
-                <a
+                {!isDashboard && <a
                   href="#talent"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="w-full bg-[#108A00] hover:bg-[#0B6B00] text-white py-3 rounded-full font-medium text-center text-sm shadow-sm"
                 >
                   Post a Job
-                </a>
+                </a>}
               </div>
             </div>
           </motion.div>
