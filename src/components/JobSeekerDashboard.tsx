@@ -4,16 +4,31 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   BadgeCheck,
   CheckCircle2,
   ChevronDown,
   Clock3,
   Download,
+  Eye,
   FileUp,
+  FileText,
+  UserRound,
+  MapPin,
+  BriefcaseBusiness,
+  Sparkles,
+  GraduationCap,
+  Languages,
+  Award,
+  SlidersHorizontal,
+  Users,
+  type LucideIcon,
   LoaderCircle,
   Plus,
   Trash2,
+  X,
 } from 'lucide-react';
+import { apiDownload, apiGet, apiSend, apiUpload } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import {
   calculateAge,
@@ -37,6 +52,8 @@ import {
   type SkillCategory,
 } from './profileTypes';
 import RoleApplications from './RoleApplications';
+import CandidateAgentCard from './agent/CandidateAgentCard';
+import JobSeekerJobs from './JobSeekerJobs';
 
 type FieldSpec = {
   key: string;
@@ -58,11 +75,6 @@ const scalarFields: Partial<Record<ProfileSectionKey, FieldSpec[]>> = {
     { key: 'marital_status', label: 'Marital status', type: 'select', options: ['Single', 'Married', 'Divorced', 'Widowed', 'Prefer not to say'], required: true },
     { key: 'national_id', label: 'CNIC / National ID number', required: true },
     { key: 'national_id_issue_date', label: 'CNIC / National ID issue date', type: 'date' },
-  ],
-  passport: [
-    { key: 'passport_number', label: 'Passport number' },
-    { key: 'passport_issue_date', label: 'Issue date', type: 'date' },
-    { key: 'passport_expiry_date', label: 'Expiry date', type: 'date' },
   ],
   contact: [
     { key: 'email', label: 'Email', type: 'email', required: true },
@@ -167,16 +179,15 @@ const profileEditorSteps: ProfileEditorStep[] = [
   { title: 'Certifications', description: 'Add certifications and licences when available.', section: 'certifications' },
   { title: 'Languages', description: 'Add languages and your level of proficiency.', section: 'languages' },
   { title: 'Job preferences', description: 'Share the roles and locations you prefer.', section: 'job_preferences' },
-  { title: 'Passport details', description: 'Passport details are optional and can be added later.', section: 'passport' },
   {
     title: 'Identity documents',
-    description: 'Upload up to four identity files. A passport upload is optional.',
-    documents: ['profile_photo', 'national_id_front', 'national_id_back', 'passport'],
+    description: 'Upload your profile photo and both sides of your national ID.',
+    documents: ['profile_photo', 'national_id_front', 'national_id_back'],
   },
   {
-    title: 'CV & verification documents',
-    description: 'Upload your CV and the three documents used for profile verification.',
-    documents: ['cv', 'police_certificate', 'family_registration_certificate', 'medical_certificate'],
+    title: 'CV & passport',
+    description: 'Upload your CV. A passport document is optional and can be added later.',
+    documents: ['cv', 'passport'],
   },
   {
     title: 'Qualifications & licences',
@@ -196,9 +207,6 @@ const requiredDocumentTypes = new Set<DocumentType>([
   'cv',
   'national_id_front',
   'national_id_back',
-  'police_certificate',
-  'family_registration_certificate',
-  'medical_certificate',
 ]);
 const acceptedDocumentTypes =
   'image/jpeg,image/png,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -220,7 +228,15 @@ function emptyListEntry(section: ProfileSectionKey): ProfileValues {
   return {};
 }
 
-function formatBytes(bytes: number) {
+function normalizeSkillEntries(entries: ProfileValues[], catalog: ProfileSkill[]): ProfileValues[] {
+  return entries.map((entry) => {
+    const skill = catalog.find((item) => item.id === entry.skill_id);
+    return skill ? { ...entry, category_id: skill.category_id } : entry;
+  });
+}
+
+function formatBytes(size: number | string) {
+  const bytes = Number(size);
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
@@ -238,7 +254,13 @@ function reviewStatusClass(status: ProfileDocument['review_status']) {
   return 'bg-slate-100 text-slate-700';
 }
 
-export default function JobSeekerDashboard({ user }: { user: User }) {
+export default function JobSeekerDashboard({
+  user,
+  onOpenWorkspace,
+}: {
+  user: User;
+  onOpenWorkspace: (role: 'agent' | 'employer' | 'training_institution') => void;
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [profileData, setProfileData] = useState<ProfileData>(() => structuredClone(blankProfileData));
   const [savedProfileData, setSavedProfileData] = useState<ProfileData>(() => structuredClone(blankProfileData));
@@ -257,61 +279,58 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
   const [isLoading, setIsLoading] = useState(true);
   const [uploadingType, setUploadingType] = useState<DocumentType | null>(null);
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
+  const [previewingDocumentId, setPreviewingDocumentId] = useState<string | null>(null);
+  const [documentPreview, setDocumentPreview] = useState<{
+    document: ProfileDocument;
+    objectUrl: string;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingSection, setIsSavingSection] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState('available-jobs');
 
   const accountEmail = user.email ?? '';
 
+  useEffect(() => {
+    if (!documentPreview) return;
+    return () => URL.revokeObjectURL(documentPreview.objectUrl);
+  }, [documentPreview]);
+
   const loadDashboard = useCallback(async () => {
     try {
-      const [profileResult, documentsResult, titlesResult, categoriesResult, skillsResult] = await Promise.all([
-        supabase
-          .from('job_seeker_profiles')
-          .select('profile_data, review_status, review_note, verified_at')
-          .eq('user_id', user.id)
-          .maybeSingle(),
-        supabase
-          .from('job_seeker_documents')
-          .select('id, document_type, storage_path, file_name, content_type, file_size, review_status, review_note, created_at')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-        supabase.from('professional_titles').select('id, name').eq('is_active', true).order('name'),
-        supabase.from('skill_categories').select('id, name').eq('is_active', true).order('name'),
-        supabase.from('profile_skills').select('id, category_id, name').eq('is_active', true).order('name'),
+      const [row, loadedDocuments, catalogs] = await Promise.all([
+        apiGet<ProfileRow>('/profile'),
+        apiGet<ProfileDocument[]>('/documents'),
+        apiGet<{
+          titles: ProfessionalTitle[];
+          categories: SkillCategory[];
+          skills: ProfileSkill[];
+        }>('/profile/catalogs'),
       ]);
 
-      const queryError = profileResult.error
-        ?? documentsResult.error
-        ?? titlesResult.error
-        ?? categoriesResult.error
-        ?? skillsResult.error;
-      if (queryError) throw queryError;
-
-      const row = profileResult.data as ProfileRow | null;
-      setProfileExists(Boolean(row));
+      setProfileExists(Boolean(row.created_at));
       const loadedProfileData = parseProfileData(row?.profile_data);
+      loadedProfileData.skills = normalizeSkillEntries(
+        getRepeatedSection(loadedProfileData, 'skills'),
+        catalogs.skills,
+      );
       setProfileData(loadedProfileData);
       setSavedProfileData(loadedProfileData);
       setReviewStatus(row?.review_status ?? 'draft');
       setReviewNote(row?.review_note ?? null);
       setVerifiedAt(row?.verified_at ?? null);
-      setDocuments((documentsResult.data ?? []) as ProfileDocument[]);
-      setTitles((titlesResult.data ?? []) as ProfessionalTitle[]);
-      setCategories((categoriesResult.data ?? []) as SkillCategory[]);
-      setSkills((skillsResult.data ?? []) as ProfileSkill[]);
+      setDocuments(loadedDocuments);
+      setTitles(catalogs.titles);
+      setCategories(catalogs.categories);
+      setSkills(catalogs.skills);
     } catch (error) {
-      const message = messageFromError(error);
-      if (message.includes('job_seeker_profiles') || message.includes('job_seeker_documents')) {
-        setErrorMessage(`The profile database is not set up yet. Apply the documented Supabase migration, then reload. ${message}`);
-      } else {
-        setErrorMessage(message);
-      }
+      setErrorMessage(`The dashboard API could not load your data. Check that the backend is running and its migrations have been applied. ${messageFromError(error)}`);
     } finally {
       setIsLoading(false);
     }
-  }, [user.id]);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -340,11 +359,22 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     key: string,
     value: string,
   ) => {
-    const currentEntries = getRepeatedSection(profileData, section);
-    const nextEntries = currentEntries.map((entry, entryIndex) =>
-      entryIndex === index ? { ...entry, [key]: value } : entry,
-    );
-    setProfileData((current) => ({ ...current, [section]: nextEntries }));
+    setProfileData((current) => {
+      const currentEntries = getRepeatedSection(current, section);
+      const nextEntries = currentEntries.map((entry, entryIndex) => {
+        if (entryIndex !== index) return entry;
+        if (section === 'skills' && key === 'skill_id') {
+          const selectedSkill = skills.find((skill) => skill.id === value);
+          return {
+            ...entry,
+            skill_id: value,
+            category_id: selectedSkill?.category_id ?? entry.category_id ?? '',
+          };
+        }
+        return { ...entry, [key]: value };
+      });
+      return { ...current, [section]: nextEntries };
+    });
     setSuccessMessage(null);
   };
 
@@ -378,7 +408,8 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     if (section === 'contact') {
       sectionData = { ...getScalarSection(profileData, section), email: accountEmail };
     } else if (['skills', 'work_experience', 'education', 'certifications', 'languages'].includes(section)) {
-      sectionData = getRepeatedSection(profileData, section);
+      const entries = getRepeatedSection(profileData, section);
+      sectionData = section === 'skills' ? normalizeSkillEntries(entries, skills) : entries;
     } else {
       sectionData = getScalarSection(profileData, section);
     }
@@ -386,26 +417,31 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      const { error } = await supabase.rpc('save_job_seeker_profile_section', {
-        section_name: section,
+      const savedProfile = await apiSend<ProfileRow>(`/profile/sections/${section}`, 'PUT', {
         section_data: sectionData,
       });
-      if (error) throw error;
       setProfileExists(true);
       setProfileData((current) => ({ ...current, [section]: sectionData }));
       setSavedProfileData((current) => ({ ...current, [section]: sectionData }));
-      const sectionWasEdited = JSON.stringify(sectionData) !== JSON.stringify(profileData[section]);
-      if (sectionWasEdited && reviewStatus !== 'draft') {
-        setReviewStatus('draft');
-        setReviewNote(null);
-        setVerifiedAt(null);
-      }
+      setReviewStatus(savedProfile.review_status);
+      setReviewNote(savedProfile.review_note);
+      setVerifiedAt(savedProfile.verified_at);
       setSuccessMessage('Section saved. You can continue later and resume where you left off.');
       return true;
     } catch (error) {
       setErrorMessage(`Could not save this section. ${messageFromError(error)}`);
       return false;
+    }
+  };
+
+  const saveCurrentSection = async () => {
+    const section = currentEditorStep.section;
+    if (!section || isSavingSection) return;
+    setIsSavingSection(true);
+    try {
+      await saveSection(section);
     } finally {
+      setIsSavingSection(false);
     }
   };
 
@@ -434,39 +470,9 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     setUploadingType(documentType);
     setErrorMessage(null);
     setSuccessMessage(null);
-    const documentId = crypto.randomUUID();
-    const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'file';
-    const storagePath = `${user.id}/${documentId}.${extension}`;
     try {
-      const { error: storageError } = await supabase.storage
-        .from('job-seeker-documents')
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (storageError) throw storageError;
-
-      const { data, error: metadataError } = await supabase
-        .from('job_seeker_documents')
-        .insert({
-          id: documentId,
-          user_id: user.id,
-          document_type: documentType,
-          storage_path: storagePath,
-          file_name: file.name,
-          content_type: file.type,
-          file_size: file.size,
-        })
-        .select('id, document_type, storage_path, file_name, content_type, file_size, review_status, review_note, created_at')
-        .single();
-      if (metadataError) {
-        const { error: cleanupError } = await supabase.storage
-          .from('job-seeker-documents')
-          .remove([storagePath]);
-        if (cleanupError) {
-          throw new Error(`The document record could not be saved, and its private file cleanup failed. Contact support. ${metadataError.message}`);
-        }
-        throw metadataError;
-      }
-
-      setDocuments((current) => [data as ProfileDocument, ...current]);
+      const uploaded = await apiUpload<ProfileDocument>('/documents', file, documentType);
+      setDocuments((current) => [uploaded, ...current]);
       if (requiredDocumentTypes.has(documentType)) {
         setReviewStatus('draft');
         setReviewNote(null);
@@ -486,24 +492,12 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      const { error: recordError } = await supabase
-        .from('job_seeker_documents')
-        .delete()
-        .eq('id', document.id)
-        .eq('user_id', user.id);
-      if (recordError) throw recordError;
+      await apiSend<void>(`/documents/${document.id}`, 'DELETE');
       setDocuments((current) => current.filter((item) => item.id !== document.id));
       if (requiredDocumentTypes.has(document.document_type)) {
         setReviewStatus('draft');
         setReviewNote(null);
         setVerifiedAt(null);
-      }
-
-      const { error: storageError } = await supabase.storage
-        .from('job-seeker-documents')
-        .remove([document.storage_path]);
-      if (storageError) {
-        throw new Error(`The document entry was removed, but private-file cleanup failed. Contact support. ${storageError.message}`);
       }
       setSuccessMessage('Document deleted.');
     } catch (error) {
@@ -516,11 +510,8 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
   const downloadDocument = async (document: ProfileDocument) => {
     setErrorMessage(null);
     try {
-      const { data, error } = await supabase.storage
-        .from('job-seeker-documents')
-        .download(document.storage_path);
-      if (error) throw error;
-      const objectUrl = URL.createObjectURL(data);
+      const blob = await apiDownload(`/documents/${document.id}/file`);
+      const objectUrl = URL.createObjectURL(blob);
       const link = window.document.createElement('a');
       link.href = objectUrl;
       link.download = document.file_name;
@@ -533,15 +524,31 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
     }
   };
 
+  const viewDocument = async (document: ProfileDocument) => {
+    setPreviewingDocumentId(document.id);
+    setErrorMessage(null);
+    try {
+      const blob = await apiDownload(`/documents/${document.id}/file`);
+      setDocumentPreview({
+        document,
+        objectUrl: URL.createObjectURL(blob),
+      });
+    } catch (error) {
+      setErrorMessage(`Could not open this document. ${messageFromError(error)}`);
+    } finally {
+      setPreviewingDocumentId(null);
+    }
+  };
+
   const submitForReview = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      const { error } = await supabase.rpc('submit_job_seeker_profile');
-      if (error) throw error;
-      setReviewStatus('pending_review');
-      setReviewNote(null);
+      const submitted = await apiSend<ProfileRow>('/profile/submit', 'POST');
+      setReviewStatus(submitted.review_status);
+      setReviewNote(submitted.review_note);
+      setVerifiedAt(submitted.verified_at);
       setSuccessMessage('Your profile and documents were submitted for Admin review.');
     } catch (error) {
       setErrorMessage(`Could not submit the profile for review. ${messageFromError(error)}`);
@@ -576,7 +583,8 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
           if (!profileDocumentTypes.find((document) => document.type === type)?.required) return false;
           const latest = documents
             .filter((document) => document.document_type === type)
-            .sort((left, right) => right.created_at.localeCompare(left.created_at))[0];
+            .sort((left, right) =>
+              (right.updated_at ?? right.created_at).localeCompare(left.updated_at ?? left.created_at))[0];
           return !latest || latest.review_status === 'rejected';
         }),
       );
@@ -615,49 +623,120 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
       : reviewStatus === 'corrections_requested'
         ? 'Corrections requested'
         : 'Profile in progress';
-  const reviewStatusTone = reviewStatus === 'approved'
-    ? 'text-[#24551C] bg-[#EFF8EC]'
-    : reviewStatus === 'corrections_requested'
-      ? 'text-amber-900 bg-amber-50'
-      : reviewStatus === 'pending_review'
+  const reviewStatusTone = reviewStatus === 'corrections_requested'
+    ? 'text-amber-900 bg-amber-50'
+    : reviewStatus === 'pending_review'
         ? 'text-blue-900 bg-blue-50'
-        : 'text-[#526057] bg-[#F7F9F7]';
+        : 'text-[#526057] bg-white/80 border border-[#DCE5DA]';
   const currentEditorStep = profileEditorSteps[editorStepIndex];
   const isDocumentStep = currentEditorStep.documents !== undefined;
   const isLastEditorStep = editorStepIndex === profileEditorSteps.length - 1;
+  const workspaceLinks = [
+    { id: 'available-jobs', label: 'Find work', icon: BriefcaseBusiness },
+    { id: 'profile-overview', label: 'My profile', icon: UserRound },
+    { id: 'career-agent', label: 'Career agent', icon: Users },
+    { id: 'additional-roles', label: 'Additional roles', icon: Sparkles },
+  ];
+  const navigateWorkspace = (id: string) => {
+    setActiveWorkspaceSection(id);
+    document.getElementById(id)?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
   return (
     <motion.main
       initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: 'easeOut' }}
-      className="min-h-screen flex-1 bg-[#F7F9F7] pb-16 pt-28 sm:pt-32"
+      className="min-h-screen flex-1 bg-[radial-gradient(ellipse_at_top_right,_rgba(20,168,0,0.08),_transparent_34%),linear-gradient(180deg,_#F7FBF5_0%,_#F7F9F7_360px)] pb-16 pt-24 sm:pt-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#108A00]">Job Seeker dashboard</p>
-            <h1 className="text-3xl font-semibold tracking-tight text-[#17211B] sm:text-4xl">
-              {isEditingProfile
-                ? 'Edit your profile'
-                : getScalarSection(profileData, 'personal').full_name
-                  ? `Welcome, ${getScalarSection(profileData, 'personal').full_name}`
-                  : 'Welcome to your dashboard'}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#526057]">
-              {isEditingProfile
-                ? 'Update your profile in guided sections. Save progress as you go and return to this overview at any time.'
-                : 'Your Job Seeker profile and opportunities at a glance. You can save profile progress and return whenever you are ready.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {!isEditingProfile && (
-              <span className="inline-flex items-center rounded-full bg-[#F7F9F7] px-3 py-2 text-sm font-semibold text-[#526057]">
-                Job Seeker
+      <div className="mx-auto grid max-w-[1500px] gap-0 px-4 sm:px-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8 lg:px-8 xl:gap-10">
+        <aside className="mb-5 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
+          <div className="hidden border-b border-[#DCE5DA] pb-5 lg:block">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EFF8EC] text-sm font-bold text-[#108A00] ring-1 ring-[#DCE5DA]">
+                {(getScalarSection(profileData, 'personal').full_name || accountEmail).trim().slice(0, 1).toUpperCase()}
               </span>
-            )}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#17211B]">
+                  {getScalarSection(profileData, 'personal').full_name || 'Your workspace'}
+                </p>
+                <p className="truncate text-xs text-[#718074]">Job Seeker</p>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between text-xs">
+              <span className="text-[#526057]">Profile strength</span>
+              <span className="font-semibold text-[#108A00]">{completion.percentage}%</span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E8EEE6]" role="progressbar" aria-label="Profile strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion.percentage}>
+              <div className="h-full rounded-full bg-[#108A00] transition-all" style={{ width: `${completion.percentage}%` }} />
+            </div>
+          </div>
+          {!isEditingProfile ? (
+          <nav aria-label="Job Seeker workspace" className="flex gap-1 overflow-x-auto border-b border-[#DCE5DA] pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:border-0 lg:pb-0 lg:pt-4">
+            <p className="hidden px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#89948C] lg:block">Workspace</p>
+            {workspaceLinks.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigateWorkspace(id)}
+                aria-current={activeWorkspaceSection === id ? 'location' : undefined}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors lg:flex lg:w-full ${
+                  activeWorkspaceSection === id
+                    ? 'bg-[#EFF8EC] text-[#0B6B00] lg:font-semibold'
+                    : 'text-[#526057] hover:bg-[#F3F6F2] hover:text-[#17211B]'
+                }`}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </nav>
+          ) : (
+            <div className="mt-4 border-t border-[#DCE5DA] pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#89948C]">Profile editor</p>
+              <p className="mt-2 text-sm font-semibold text-[#17211B]">{currentEditorStep.title}</p>
+              <p className="mt-1 text-xs text-[#718074]">Step {editorStepIndex + 1} of {profileEditorSteps.length}</p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E8EEE6]" role="progressbar" aria-label="Profile editor progress" aria-valuemin={1} aria-valuemax={profileEditorSteps.length} aria-valuenow={editorStepIndex + 1}>
+                <div className="h-full rounded-full bg-[#108A00] transition-all" style={{ width: `${((editorStepIndex + 1) / profileEditorSteps.length) * 100}%` }} />
+              </div>
+            </div>
+          )}
+          {!isEditingProfile && <div className="mt-5 hidden border-t border-[#DCE5DA] pt-4 lg:block">
+            <p className="text-xs leading-5 text-[#718074]">Build a stronger profile to help employers understand your experience and skills.</p>
+            <button type="button" onClick={() => setIsEditingProfile(true)} className="mt-3 text-sm font-semibold text-[#108A00] hover:text-[#0B6B00]">
+              Improve your profile <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" />
+            </button>
+          </div>}
+        </aside>
+        <div className="min-w-0">
+        <section className="relative isolate mb-8 overflow-hidden border-b border-[#DCE5DA] pb-8 pt-5 sm:pb-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-[#14A800]/[0.07] blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(#108A00_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_55%_70%_at_85%_35%,#000_10%,transparent_100%)]" />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#108A00]">
+                <span className="h-2 w-2 rounded-full bg-[#108A00] shadow-[0_0_0_4px_rgba(16,138,0,0.12)]" />
+                Job Seeker workspace
+              </p>
+              <h1 className="text-3xl font-semibold tracking-tight text-[#17211B] sm:text-4xl lg:text-[2.8rem]">
+                {isEditingProfile
+                  ? 'Edit your profile'
+                  : getScalarSection(profileData, 'personal').full_name
+                    ? <>Welcome back, <span className="text-[#108A00]">{getScalarSection(profileData, 'personal').full_name}</span></>
+                    : 'Welcome to your dashboard'}
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[#526057] sm:text-base">
+                {isEditingProfile
+                  ? 'Update your profile in guided sections. Save progress as you go and return to this overview at any time.'
+                  : 'Your profile, job matches, and next steps — all in one place. Keep your details current to make the most of every opportunity.'}
+              </p>
+            </div>
+            <div className="relative flex flex-wrap items-center gap-2">
             {verifiedAt ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF8EC] px-3 py-2 text-sm font-semibold text-[#24551C]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BBDDB3] bg-white/80 px-3 py-2 text-sm font-semibold text-[#24551C]">
                 <BadgeCheck size={18} aria-hidden="true" /> Verified
               </span>
             ) : (
@@ -666,7 +745,12 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                 {profileStatusText}
               </span>
             )}
-            <button type="button" onClick={() => void signOut()} disabled={isSigningOut} className={quietButtonClassName}>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              disabled={isSigningOut}
+              className={quietButtonClassName}
+            >
               {isSigningOut
                 ? <><LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> Logging out…</>
                 : 'Log Out'}
@@ -680,8 +764,9 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                 Edit profile
               </button>
             )}
+            </div>
           </div>
-        </div>
+        </section>
 
         {errorMessage && (
           <div role="alert" className="mb-5 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -736,7 +821,7 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
               />
             </div>
             <p className="mt-3 text-xs leading-5 text-[#526057]">
-              Passport, work history, education, certifications, languages, and preferences can be completed later. Education and passport are not required for initial profile completion.
+              Passport, work history, education, certifications, languages, and preferences can be completed later. Education is not required for initial profile completion.
             </p>
             <button type="button" onClick={openNextIncompleteSection} className={`${actionClassName} mt-5`}>
               {completion.percentage === 100 ? 'Continue profile' : profileExists ? 'Continue profile' : 'Complete your profile'}
@@ -848,7 +933,7 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                       />
                     )}
                     <p className="mt-5 border-t border-[#E8EEE6] pt-4 text-xs leading-5 text-[#526057]">
-                      Your progress is saved when you continue. You can also save this section and come back later.
+                      Save this section at any time, or save and continue to the next step.
                     </p>
                   </section>
                 );
@@ -887,49 +972,18 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                         )}
                       </div>
 
-                      {matches.length > 0 && (
-                        <ul className="mt-3 space-y-2">
-                          {matches.map((document) => (
-                            <li key={document.id} className="rounded-xl bg-[#F7F9F7] p-3">
-                              <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                  <p className="break-all text-xs font-medium text-[#17211B]">{document.file_name}</p>
-                                  <p className="mt-1 text-[11px] text-[#526057]">
-                                    {formatBytes(document.file_size)} · {new Date(document.created_at).toLocaleDateString()}
-                                  </p>
-                                  <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${reviewStatusClass(document.review_status)}`}>
-                                    {reviewStatusLabel(document.review_status)}
-                                  </span>
-                                  {document.review_note && (
-                                    <p className="mt-2 text-xs leading-5 text-amber-900">{document.review_note}</p>
-                                  )}
-                                </div>
-                                <div className="flex shrink-0 gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => void downloadDocument(document)}
-                                    className="rounded-lg p-2 text-[#526057] hover:bg-white hover:text-[#108A00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00]"
-                                    aria-label={`Download ${document.file_name}`}
-                                  >
-                                    <Download size={16} aria-hidden="true" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={deletingDocumentId === document.id}
-                                    onClick={() => void deleteDocument(document)}
-                                    className="rounded-lg p-2 text-[#526057] hover:bg-white hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00] disabled:opacity-50"
-                                    aria-label={`Delete ${document.file_name}`}
-                                  >
-                                    {deletingDocumentId === document.id
-                                      ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-                                      : <Trash2 size={16} aria-hidden="true" />}
-                                  </button>
-                                </div>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      {matches.length > 0 && (() => {
+                        const latest = matches.reduce((current, document) =>
+                          (document.updated_at ?? document.created_at) > (current.updated_at ?? current.created_at)
+                            ? document
+                            : current,
+                        );
+                        return (
+                          <p className="mt-3 rounded-xl bg-[#F7F9F7] px-3 py-2 text-xs text-[#526057]">
+                            Uploaded · {reviewStatusLabel(latest.review_status)}. Manage this file from your dashboard.
+                          </p>
+                        );
+                      })()}
 
                       <label
                         htmlFor={inputId}
@@ -964,12 +1018,24 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
-                disabled={editorStepIndex === 0 || isChangingEditorStep || uploadingType !== null}
+                disabled={editorStepIndex === 0 || isChangingEditorStep || isSavingSection || uploadingType !== null}
                 onClick={() => void changeEditorStep(editorStepIndex - 1)}
                 className={quietButtonClassName}
               >
                 <ArrowLeft size={16} aria-hidden="true" /> Back
               </button>
+              {currentEditorStep.section && (
+                <button
+                  type="button"
+                  disabled={isChangingEditorStep || isSavingSection || uploadingType !== null}
+                  onClick={() => void saveCurrentSection()}
+                  className={quietButtonClassName}
+                >
+                  {isSavingSection
+                    ? <><LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> Saving…</>
+                    : `Save ${profileSections.find((section) => section.key === currentEditorStep.section)?.title ?? 'section'}`}
+                </button>
+              )}
               {isLastEditorStep ? (
                 <button
                   type="button"
@@ -993,7 +1059,7 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
               ) : (
                 <button
                   type="button"
-                  disabled={isChangingEditorStep || uploadingType !== null}
+                  disabled={isChangingEditorStep || isSavingSection || uploadingType !== null}
                   onClick={() => void changeEditorStep(editorStepIndex + 1)}
                   className={actionClassName}
                 >
@@ -1037,7 +1103,8 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                 {profileDocumentTypes.filter((item) => item.required).map((item) => {
                   const latest = documents
                     .filter((document) => document.document_type === item.type)
-                    .sort((left, right) => right.created_at.localeCompare(left.created_at))[0];
+                    .sort((left, right) =>
+                      (right.updated_at ?? right.created_at).localeCompare(left.updated_at ?? left.created_at))[0];
                   const status = !latest
                     ? 'Not submitted'
                     : latest.review_status === 'approved'
@@ -1093,6 +1160,8 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
           </div>
         ) : (
           <>
+            <JobSeekerJobs />
+            <div id="profile-overview" className="scroll-mt-24">
             <ProfileOverview
               profileData={profileData}
               documents={documents}
@@ -1109,10 +1178,94 @@ export default function JobSeekerDashboard({ user }: { user: User }) {
                 }
                 setIsEditingProfile(true);
               }}
+              onEditDocuments={() => {
+                const documentStep = profileEditorSteps.findIndex((step) => step.documents?.length);
+                if (documentStep >= 0) setEditorStepIndex(documentStep);
+                setIsEditingProfile(true);
+              }}
               onContinue={openNextIncompleteSection}
+              onViewDocument={(document) => void viewDocument(document)}
+              onDownloadDocument={(document) => void downloadDocument(document)}
+              onDeleteDocument={(document) => void deleteDocument(document)}
+              previewingDocumentId={previewingDocumentId}
+              deletingDocumentId={deletingDocumentId}
             />
-            <RoleApplications userId={user.id} />
+            </div>
+            <div id="career-agent" className="scroll-mt-24">
+              <CandidateAgentCard />
+            </div>
+            <RoleApplications onOpenWorkspace={onOpenWorkspace} />
           </>
+        )}
+        </div>
+        {documentPreview && (
+          <div
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#17211B]/65 p-3 sm:p-6"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setDocumentPreview(null);
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="document-preview-title"
+              className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+            >
+              <header className="flex items-start justify-between gap-4 border-b border-[#E8EEE6] p-4 sm:p-5">
+                <div className="min-w-0">
+                  <h2 id="document-preview-title" className="break-all text-base font-semibold text-[#17211B]">
+                    {documentPreview.document.file_name}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#526057]">
+                    {reviewStatusLabel(documentPreview.document.review_status)} · Private preview
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDocumentPreview(null)}
+                  className="shrink-0 rounded-lg p-2 text-[#526057] hover:bg-[#F1F4F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00]"
+                  aria-label="Close document preview"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </header>
+              <div className="min-h-0 flex-1 overflow-auto bg-[#F1F4F0] p-3 sm:p-5">
+                {documentPreview.document.content_type.startsWith('image/') ? (
+                  <img
+                    src={documentPreview.objectUrl}
+                    alt={`Preview of ${documentPreview.document.file_name}`}
+                    className="mx-auto max-h-[68vh] max-w-full rounded-xl object-contain"
+                  />
+                ) : documentPreview.document.content_type === 'application/pdf' ? (
+                  <iframe
+                    src={documentPreview.objectUrl}
+                    title={`Preview of ${documentPreview.document.file_name}`}
+                    className="h-[68vh] min-h-80 w-full rounded-xl border border-[#DCE5DA] bg-white"
+                  />
+                ) : (
+                  <div className="mx-auto flex min-h-64 max-w-lg flex-col items-center justify-center rounded-2xl border border-[#DCE5DA] bg-white p-6 text-center">
+                    <p className="font-semibold text-[#17211B]">Preview is not available for this file type.</p>
+                    <p className="mt-2 text-sm leading-6 text-[#526057]">
+                      Download the document to open it on your device. It remains private and accessible only to you and authorized Admin reviewers.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <footer className="flex justify-end gap-3 border-t border-[#E8EEE6] p-4 sm:p-5">
+                <button type="button" onClick={() => setDocumentPreview(null)} className={quietButtonClassName}>
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadDocument(documentPreview.document)}
+                  className={actionClassName}
+                >
+                  <Download size={16} aria-hidden="true" /> Download
+                </button>
+              </footer>
+            </section>
+          </div>
         )}
       </div>
     </motion.main>
@@ -1130,7 +1283,13 @@ function ProfileOverview({
   titles,
   skills,
   onEdit,
+  onEditDocuments,
   onContinue,
+  onViewDocument,
+  onDownloadDocument,
+  onDeleteDocument,
+  previewingDocumentId,
+  deletingDocumentId,
 }: {
   profileData: ProfileData;
   documents: ProfileDocument[];
@@ -1142,7 +1301,13 @@ function ProfileOverview({
   titles: ProfessionalTitle[];
   skills: ProfileSkill[];
   onEdit: (section?: ProfileSectionKey) => void;
+  onEditDocuments: () => void;
   onContinue: () => void;
+  onViewDocument: (document: ProfileDocument) => void;
+  onDownloadDocument: (document: ProfileDocument) => void;
+  onDeleteDocument: (document: ProfileDocument) => void;
+  previewingDocumentId: string | null;
+  deletingDocumentId: string | null;
 }) {
   const personal = getScalarSection(profileData, 'personal');
   const contact = getScalarSection(profileData, 'contact');
@@ -1157,22 +1322,9 @@ function ProfileOverview({
   const incompleteSections = requiredSections.filter((section) =>
     !isSectionComplete(section.key, profileData, accountEmail),
   );
-  const latestDocuments = new Map<DocumentType, ProfileDocument>();
-  for (const document of documents) {
-    const current = latestDocuments.get(document.document_type);
-    if (!current || document.created_at > current.created_at) {
-      latestDocuments.set(document.document_type, document);
-    }
-  }
   const titleName = titles.find((title) => title.id === professional.professional_title_id)?.name;
   const countryName = (countryCode: string | undefined): string =>
     countryCode ? countries.find((country) => country.code === countryCode)?.name ?? countryCode : '';
-  const documentStatusText = (document: ProfileDocument) => {
-    if (document.review_status === 'approved') return 'Approved';
-    if (document.review_status === 'pending_review') return 'Pending review';
-    if (document.review_status === 'corrections_requested') return 'Changes requested';
-    return 'Rejected — replacement needed';
-  };
   const reviewText = verifiedAt
     ? 'Verified'
     : reviewStatus === 'pending_review'
@@ -1205,8 +1357,8 @@ function ProfileOverview({
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
-        <section className="rounded-3xl border border-[#DCE5DA] bg-white p-5 shadow-sm sm:p-7" aria-labelledby="overview-completion-title">
+      <div className="grid divide-y divide-[#DCE5DA] border-y border-[#DCE5DA] lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)] lg:divide-x lg:divide-y-0">
+        <section className="py-6 lg:pr-8" aria-labelledby="overview-completion-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="overview-completion-title" className="text-lg font-semibold text-[#17211B]">Profile completion</h2>
@@ -1227,7 +1379,7 @@ function ProfileOverview({
           </button>
         </section>
 
-        <section className="rounded-3xl border border-[#DCE5DA] bg-white p-5 shadow-sm sm:p-7" aria-labelledby="overview-verification-title">
+        <section className="py-6 lg:pl-8" aria-labelledby="overview-verification-title">
           <div className="flex items-center justify-between gap-3">
             <h2 id="overview-verification-title" className="text-lg font-semibold text-[#17211B]">Document verification</h2>
             {verifiedAt && (
@@ -1250,7 +1402,7 @@ function ProfileOverview({
       </div>
 
       {incompleteSections.length > 0 && (
-        <section className="rounded-3xl border border-[#DCE5DA] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="incomplete-items-title">
+        <section className="border-b border-[#DCE5DA] py-6" aria-labelledby="incomplete-items-title">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="incomplete-items-title" className="text-lg font-semibold text-[#17211B]">Items to complete</h2>
@@ -1258,9 +1410,9 @@ function ProfileOverview({
             </div>
             <button type="button" onClick={() => onEdit(incompleteSections[0].key)} className={quietButtonClassName}>Complete next item</button>
           </div>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
             {incompleteSections.map((section) => (
-              <li key={section.key} className="flex items-center justify-between gap-3 rounded-xl bg-[#F7F9F7] px-4 py-3">
+              <li key={section.key} className="flex items-center justify-between gap-3 border-t border-[#E8EEE6] py-3">
                 <span className="text-sm text-[#526057]">{section.title} — incomplete</span>
                 <button type="button" onClick={() => onEdit(section.key)} className="shrink-0 text-sm font-semibold text-[#108A00] hover:text-[#0B6B00]">
                   Complete
@@ -1271,7 +1423,11 @@ function ProfileOverview({
         </section>
       )}
 
-      <section className="grid gap-4 md:grid-cols-2" aria-label="Saved profile information">
+      <section className="grid gap-x-12 md:grid-cols-2" aria-label="Saved profile information">
+        <div className="col-span-full pb-1 pt-2">
+          <h2 className="text-xl font-semibold tracking-tight text-[#17211B]">Your profile</h2>
+          <p className="mt-1 text-sm text-[#526057]">Your career story, organized in one place.</p>
+        </div>
         <OverviewCard
           title="Personal summary"
           onEdit={() => onEdit('personal')}
@@ -1360,14 +1516,89 @@ function ProfileOverview({
           <OverviewRow label="Availability" value={display(preferences.availability)} />
         </OverviewCard>
 
-        <OverviewCard title="Profile document status" onEdit={() => onEdit('personal')} hasDetails={latestDocuments.size > 0}>
-          {profileDocumentTypes.map((item) => {
-            const document = latestDocuments.get(item.type);
-            return document ? (
-              <OverviewRow key={item.type} label={item.label} value={documentStatusText(document)} />
-            ) : null;
-          })}
-        </OverviewCard>
+      </section>
+
+      <section className="border-t border-[#DCE5DA] py-6" aria-labelledby="uploaded-documents-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="uploaded-documents-title" className="text-lg font-semibold text-[#17211B]">Your uploaded documents</h2>
+            <p className="mt-1 text-sm leading-6 text-[#526057]">
+              View, download, or remove your files here. They are private and available only to you and authorized Admin reviewers.
+            </p>
+          </div>
+          <button type="button" onClick={onEditDocuments} className={quietButtonClassName}>Upload or replace</button>
+        </div>
+        {documents.length === 0 ? (
+          <p className="mt-4 border-y border-[#E8EEE6] py-5 text-sm text-[#526057]">
+            You have not uploaded any documents yet.
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-[#E8EEE6] border-y border-[#E8EEE6]">
+            {documents
+              .slice()
+              .sort((left, right) =>
+                (right.updated_at ?? right.created_at).localeCompare(left.updated_at ?? left.created_at))
+              .map((document) => (
+                <li key={document.id} className="py-5 first:pt-4 last:pb-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <FileText size={19} aria-hidden="true" className="mt-0.5 shrink-0 text-[#108A00]" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#24551C]">
+                        {profileDocumentTypes.find((item) => item.type === document.document_type)?.label ?? 'Profile document'}
+                      </p>
+                      <p className="mt-1 break-all text-sm font-medium text-[#17211B]">{document.file_name}</p>
+                      <p className="mt-1 text-xs text-[#526057]">
+                        {formatBytes(document.file_size)} · {new Date(document.updated_at ?? document.created_at).toLocaleDateString()}
+                      </p>
+                      <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${reviewStatusClass(document.review_status)}`}>
+                        {reviewStatusLabel(document.review_status)}
+                      </span>
+                      {document.review_note && (
+                        <p className="mt-2 text-xs leading-5 text-amber-900">{document.review_note}</p>
+                      )}
+                    </div>
+                  </div>
+                    <div className="flex shrink-0 flex-wrap gap-1">
+                      <button
+                        type="button"
+                        disabled={previewingDocumentId === document.id}
+                        onClick={() => onViewDocument(document)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#24551C] hover:bg-[#EFF8EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00] disabled:opacity-50"
+                        aria-label={`View ${document.file_name}`}
+                      >
+                        {previewingDocumentId === document.id
+                          ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+                          : <Eye size={15} aria-hidden="true" />}
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(document)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#526057] hover:bg-[#F1F4F0] hover:text-[#108A00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00]"
+                        aria-label={`Download ${document.file_name}`}
+                      >
+                        <Download size={15} aria-hidden="true" />
+                        Download
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingDocumentId === document.id}
+                        onClick={() => onDeleteDocument(document)}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#526057] hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#108A00] disabled:opacity-50"
+                        aria-label={`Delete ${document.file_name}`}
+                      >
+                        {deletingDocumentId === document.id
+                          ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+                          : <Trash2 size={15} aria-hidden="true" />}
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        )}
       </section>
     </div>
   );
@@ -1375,14 +1606,29 @@ function ProfileOverview({
 
 function OverviewCard({ title, onEdit, hasDetails, children }: { title: string; onEdit: () => void; hasDetails: boolean; children: ReactNode }) {
   if (!hasDetails) return null;
+  const icons: Record<string, LucideIcon> = {
+    'Personal summary': UserRound,
+    'Contact and location': MapPin,
+    'Professional summary': BriefcaseBusiness,
+    Skills: Sparkles,
+    Experience: BriefcaseBusiness,
+    Education: GraduationCap,
+    Languages,
+    Certifications: Award,
+    'Job preferences': SlidersHorizontal,
+  };
+  const Icon = icons[title] ?? FileText;
 
   return (
-    <section className="rounded-3xl border border-[#DCE5DA] bg-white p-5 shadow-sm sm:p-6">
+    <section className="border-t border-[#DCE5DA] py-5 sm:py-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-[#17211B]">{title}</h2>
-        <button type="button" onClick={onEdit} className="text-sm font-semibold text-[#108A00] hover:text-[#0B6B00]">Edit</button>
+        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-[#17211B]">
+          <Icon size={17} aria-hidden="true" className="text-[#108A00]" />
+          {title}
+        </h2>
+        <button type="button" onClick={onEdit} className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#108A00] transition-colors hover:bg-[#EFF8EC] hover:text-[#0B6B00]">Edit</button>
       </div>
-      <dl className="space-y-3">{children}</dl>
+      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{children}</dl>
     </section>
   );
 }
@@ -1392,8 +1638,8 @@ function OverviewRow({ label, value }: { label: string; value: string | null }) 
 
   return (
     <div>
-      <dt className="text-xs font-medium text-[#718074]">{label}</dt>
-      <dd className="mt-0.5 whitespace-pre-wrap break-words text-sm text-[#17211B]">{value}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#718074]">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#17211B]">{value}</dd>
     </div>
   );
 }
@@ -1413,6 +1659,7 @@ function ScalarSectionForm({
 }) {
   const fields = scalarFields[section] ?? [];
   const age = section === 'personal' ? calculateAge(values.date_of_birth ?? '') : null;
+  const [countrySearch, setCountrySearch] = useState('');
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -1460,19 +1707,71 @@ function ScalarSectionForm({
           );
         } else if (field.type === 'countries') {
           const selected = value.split(',').filter(Boolean);
+          const filteredCountries = countries.filter((country) =>
+            country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+          );
+          const selectedCountries = countries.filter((country) => selected.includes(country.code));
           control = (
-            <>
-              <select
-                id={fieldId}
-                multiple
-                value={selected}
-                onChange={(event) => onChange(section, field.key, Array.from(event.target.selectedOptions, (option) => option.value).join(','))}
-                className={`${sectionInputClassName} min-h-32`}
-              >
-                {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
-              </select>
-              <p className="mt-1 text-xs text-[#718074]">Use Ctrl / Command to select more than one country.</p>
-            </>
+            <div className="mt-1.5 overflow-hidden rounded-xl border border-[#DCE5DA] bg-white focus-within:border-[#108A00] focus-within:ring-2 focus-within:ring-[#108A00]/20">
+              <div className="border-b border-[#E8EEE6] p-3">
+                <input
+                  id={fieldId}
+                  type="search"
+                  value={countrySearch}
+                  onChange={(event) => setCountrySearch(event.target.value)}
+                  placeholder="Search countries..."
+                  aria-label="Search preferred countries"
+                  className="w-full rounded-lg border border-[#DCE5DA] px-3 py-2.5 text-sm text-[#17211B] outline-none placeholder:text-[#89948B] focus:border-[#108A00]"
+                />
+                {selectedCountries.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {selectedCountries.map((country) => (
+                      <button
+                        key={country.code}
+                        type="button"
+                        onClick={() => onChange(
+                          section,
+                          field.key,
+                          selected.filter((code) => code !== country.code).join(','),
+                        )}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#EFF8EC] px-2.5 py-1 text-xs font-medium text-[#24551C] hover:bg-[#DCEFD7]"
+                        aria-label={`Remove ${country.name}`}
+                      >
+                        {country.name}<span aria-hidden="true">×</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="max-h-56 overflow-y-auto p-1.5" role="group" aria-label="Choose preferred countries">
+                {filteredCountries.length ? filteredCountries.map((country) => (
+                  <label
+                    key={country.code}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[#17211B] hover:bg-[#F7F9F7]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(country.code)}
+                      onChange={(event) => {
+                        const next = event.target.checked
+                          ? [...selected, country.code]
+                          : selected.filter((code) => code !== country.code);
+                        onChange(section, field.key, next.join(','));
+                      }}
+                      className="h-4 w-4 accent-[#108A00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#108A00]"
+                    />
+                    {country.name}
+                  </label>
+                )) : (
+                  <p className="px-3 py-4 text-center text-sm text-[#718074]">No countries match your search.</p>
+                )}
+              </div>
+              <p className="border-t border-[#E8EEE6] px-3 py-2 text-xs text-[#718074]">
+                {selectedCountries.length
+                  ? `${selectedCountries.length} ${selectedCountries.length === 1 ? 'country' : 'countries'} selected`
+                  : 'Select one or more countries.'}
+              </p>
+            </div>
           );
         } else if (field.key === 'any_country') {
           control = (

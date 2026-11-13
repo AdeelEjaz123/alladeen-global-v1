@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Building2, Clock3, FileText, GraduationCap, LoaderCircle, Users } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { apiGet, apiSend } from '../lib/api';
 
 type RoleType = 'agent' | 'employer' | 'training_institution';
-type RequestStatus = 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected';
+type RequestStatus = 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'resubmission_required';
 type FormValues = Record<string, string>;
 
 type RoleRequest = {
@@ -108,6 +108,7 @@ const statusNames: Record<RequestStatus, string> = {
   under_review: 'Under review',
   approved: 'Approved',
   rejected: 'Rejected',
+  resubmission_required: 'Changes requested',
 };
 
 const statusClassNames: Record<RequestStatus, string> = {
@@ -116,6 +117,7 @@ const statusClassNames: Record<RequestStatus, string> = {
   under_review: 'bg-blue-50 text-blue-800',
   approved: 'bg-[#EFF8EC] text-[#24551C]',
   rejected: 'bg-amber-50 text-amber-900',
+  resubmission_required: 'bg-amber-50 text-amber-900',
 };
 
 const inputClassName =
@@ -133,7 +135,11 @@ function statusLabel(status: RequestStatus): string {
   return statusNames[status];
 }
 
-export default function RoleApplications({ userId }: { userId: string }) {
+type RoleApplicationsProps = {
+  onOpenWorkspace: (role: RoleType) => void;
+};
+
+export default function RoleApplications({ onOpenWorkspace }: RoleApplicationsProps) {
   const [requests, setRequests] = useState<RoleRequest[]>([]);
   const [history, setHistory] = useState<RequestHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -149,33 +155,19 @@ export default function RoleApplications({ userId }: { userId: string }) {
 
   const loadRequests = useCallback(async () => {
     try {
-      const requestResult = await supabase
-        .from('additional_role_requests')
-        .select('id, role_type, form_data, status, submitted_at, reviewer_id, reviewed_at, review_reason, created_at, updated_at')
-        .eq('applicant_id', userId)
-        .order('updated_at', { ascending: false });
-      if (requestResult.error) throw requestResult.error;
-
-      const loadedRequests = (requestResult.data ?? []) as RoleRequest[];
-      setRequests(loadedRequests);
-      if (loadedRequests.length) {
-        const historyResult = await supabase
-          .from('additional_role_request_history')
-          .select('id, request_id, action, previous_status, new_status, reason, created_at')
-          .in('request_id', loadedRequests.map((request) => request.id))
-          .order('created_at', { ascending: false });
-        if (historyResult.error) throw historyResult.error;
-        setHistory((historyResult.data ?? []) as RequestHistory[]);
-      } else {
-        setHistory([]);
-      }
+      const result = await apiGet<{
+        requests: RoleRequest[];
+        history: RequestHistory[];
+      }>('/role-requests');
+      setRequests(result.requests);
+      setHistory(result.history);
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(`Could not load role applications. ${messageFromError(error)}`);
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -200,13 +192,12 @@ export default function RoleApplications({ userId }: { userId: string }) {
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      const { error } = await supabase.rpc('save_additional_role_request', {
+      await apiSend<RoleRequest>('/role-requests', 'POST', {
         request_id: activeRequestId,
-        requested_role: activeRole,
-        request_data: formData,
-        submit_request: submitRequest,
+        role_type: activeRole,
+        form_data: formData,
+        submit: submitRequest,
       });
-      if (error) throw error;
 
       if (submitRequest) {
         setSuccessMessage('Your application was submitted to Admin for review.');
@@ -233,11 +224,11 @@ export default function RoleApplications({ userId }: { userId: string }) {
 
   const startApplication = (role: RoleType) => {
     const existing = latestRequestByRole.get(role);
-    if (existing && (existing.status === 'draft' || existing.status === 'rejected')) {
+    if (existing && ['draft', 'rejected', 'resubmission_required'].includes(existing.status)) {
       setActiveRequestId(existing.id);
       setFormData({ ...existing.form_data });
     } else {
-      setActiveRequestId(crypto.randomUUID());
+      setActiveRequestId(null);
       setFormData({});
     }
     setActiveRole(role);
@@ -259,7 +250,7 @@ export default function RoleApplications({ userId }: { userId: string }) {
   };
 
   return (
-    <section id="additional-roles" className="mt-8" aria-labelledby="additional-roles-title">
+    <section id="additional-roles" className="mt-8 scroll-mt-24" aria-labelledby="additional-roles-title">
       {errorMessage && (
         <p role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {errorMessage}
@@ -284,7 +275,7 @@ export default function RoleApplications({ userId }: { userId: string }) {
             </p>
           </div>
 
-          {activeRequest?.review_reason && activeRequest.status === 'rejected' && (
+          {activeRequest?.review_reason && ['rejected', 'resubmission_required'].includes(activeRequest.status) && (
             <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
               <p className="font-semibold">Admin requested changes</p>
               <p className="mt-1 leading-6">{activeRequest.review_reason}</p>
@@ -449,12 +440,14 @@ export default function RoleApplications({ userId }: { userId: string }) {
                         </span>
                       ) : (
                         <button type="button" onClick={() => startApplication(role.id)} className={buttonClassName}>
-                          {request?.status === 'rejected' ? 'Resubmit' : request?.status === 'draft' ? 'Continue application' : 'Apply'}
+                          {['rejected', 'resubmission_required'].includes(request?.status ?? '')
+                            ? 'Resubmit'
+                            : request?.status === 'draft' ? 'Continue application' : 'Apply'}
                         </button>
                       )}
                     </div>
 
-                    {request?.status === 'rejected' && request.review_reason && (
+                    {request?.review_reason && ['rejected', 'resubmission_required'].includes(request.status) && (
                       <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
                         <p className="font-semibold">Admin’s reason</p>
                         <p className="mt-1">{request.review_reason}</p>
@@ -491,9 +484,22 @@ export default function RoleApplications({ userId }: { userId: string }) {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#108A00]">Role approved</p>
             <h2 id="workspace-placeholder-title" className="mt-2 text-xl font-semibold text-[#17211B]">{roles.find((role) => role.id === workspaceRole)?.name} workspace</h2>
             <p className="mt-3 text-sm leading-6 text-[#526057]">
-              Your role is approved. This workspace is outside the current Job Seeker dashboard phase and will be connected when its module is available.
+              Your role is approved. Open your {roles.find((role) => role.id === workspaceRole)?.name} workspace to continue.
             </p>
-            <button type="button" onClick={() => setWorkspaceRole(null)} className={`${buttonClassName} mt-5`}>Return to dashboard</button>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button type="button" onClick={() => setWorkspaceRole(null)} className={quietButtonClassName}>Return to dashboard</button>
+              <button
+                type="button"
+                onClick={() => {
+                  const role = workspaceRole;
+                  setWorkspaceRole(null);
+                  onOpenWorkspace(role);
+                }}
+                className={buttonClassName}
+              >
+                Open workspace
+              </button>
+            </div>
           </section>
         </div>
       )}

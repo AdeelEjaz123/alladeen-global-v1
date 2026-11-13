@@ -31,13 +31,13 @@ export type DocumentType =
 export type ProfileDocument = {
   id: string;
   document_type: DocumentType;
-  storage_path: string;
   file_name: string;
   content_type: string;
-  file_size: number;
+  file_size: number | string;
   review_status: 'pending_review' | 'approved' | 'corrections_requested' | 'rejected';
   review_note: string | null;
   created_at: string;
+  updated_at?: string;
 };
 
 export type ProfessionalTitle = {
@@ -61,6 +61,7 @@ export type ProfileRow = {
   review_status: 'draft' | 'pending_review' | 'corrections_requested' | 'approved';
   review_note: string | null;
   verified_at: string | null;
+  created_at: string | null;
 };
 
 export const blankProfileData: ProfileData = {
@@ -102,7 +103,6 @@ export const profileSections: {
   repeated: boolean;
 }[] = [
   { key: 'personal', title: 'Personal details', description: 'Basic identity details and age eligibility.', requiredForCompletion: true, repeated: false },
-  { key: 'passport', title: 'Passport', description: 'Add passport details now or return to this later.', requiredForCompletion: false, repeated: false },
   { key: 'contact', title: 'Contact and location', description: 'How employers can reach you and where you are based.', requiredForCompletion: true, repeated: false },
   { key: 'professional', title: 'Professional profile', description: 'Your primary occupation, industry, and professional summary.', requiredForCompletion: true, repeated: false },
   { key: 'skills', title: 'Skills', description: 'Choose structured skills and indicate your proficiency.', requiredForCompletion: true, repeated: true },
@@ -123,10 +123,7 @@ export const profileDocumentTypes: {
   { type: 'cv', label: 'CV / Resume', description: 'Upload your own current CV. CV generation is not included.', required: true },
   { type: 'national_id_front', label: 'CNIC / National ID — front', description: 'Front side of your national identity document.', required: true },
   { type: 'national_id_back', label: 'CNIC / National ID — back', description: 'Back side of your national identity document.', required: true },
-  { type: 'police_certificate', label: 'Police character certificate', description: 'Current certificate, if available for your location.', required: true },
-  { type: 'family_registration_certificate', label: 'Family Registration Certificate', description: 'Upload the relevant family registration document.', required: true },
-  { type: 'medical_certificate', label: 'Medical certificate', description: 'Current medical certificate.', required: true },
-  { type: 'passport', label: 'Passport', description: 'Optional; add details and upload later if you do not have one yet.', required: false },
+  { type: 'passport', label: 'Passport', description: 'Optional passport document. You can upload it now or add it later.', required: false },
   { type: 'education_certificate', label: 'Education certificate', description: 'Optional supporting qualification document.', required: false },
   { type: 'experience_certificate', label: 'Experience certificate', description: 'Optional employment evidence.', required: false },
   { type: 'professional_certificate', label: 'Professional certificate', description: 'Optional trade, professional, or licence certificate.', required: false },
@@ -244,7 +241,7 @@ export function getProfileCompletion(data: ProfileData, docs: ProfileDocument[],
   const latestDocuments = new Map<DocumentType, ProfileDocument>();
   for (const document of docs) {
     const current = latestDocuments.get(document.document_type);
-    if (!current || document.created_at > current.created_at) {
+    if (!current || (document.updated_at ?? document.created_at) > (current.updated_at ?? current.created_at)) {
       latestDocuments.set(document.document_type, document);
     }
   }

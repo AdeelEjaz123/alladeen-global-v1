@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Clock, ExternalLink, ShieldCheck, ArrowRight, Award, X } from 'lucide-react';
+import { BookOpen, Clock, ExternalLink, ArrowRight, X } from 'lucide-react';
 import SpatialCard3D from './SpatialCard3D';
 import KineticText from './KineticText';
 
@@ -83,13 +83,22 @@ export default function Training() {
             </p>
           </div>
 
-          <a
-            href="#services"
-            className="hidden md:inline-flex items-center gap-2 text-sm font-semibold text-[#108A00] hover:text-[#0B6B00] transition-colors group"
-          >
-            <span>Explore Mobility Programs</span>
-            <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/lms"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFF8EC] text-[#108A00] hover:bg-[#108A00] hover:text-white border border-[#A6E897] transition-all"
+            >
+              <BookOpen size={14} />
+              <span>Learner LMS</span>
+            </a>
+            <a
+              href="#services"
+              className="hidden md:inline-flex items-center gap-2 text-sm font-semibold text-[#108A00] hover:text-[#0B6B00] transition-colors group"
+            >
+              <span>Explore Mobility Programs</span>
+              <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
+            </a>
+          </div>
         </div>
 
         {/* Stable 3-Card Desktop Grid with 3D Tilt */}
@@ -105,8 +114,8 @@ export default function Training() {
                     <span className="text-xs font-semibold text-[#108A00] bg-[#EFF8EC] px-2.5 py-1 rounded-md">
                       {course.category}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#526057]">
-                      <ShieldCheck size={13} className="text-[#108A00]" /> Accredited
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">
+                      Sample Preview
                     </span>
                   </div>
 
@@ -162,7 +171,7 @@ export default function Training() {
 
         {/* Disclaimer Notice */}
         <div className="mt-8 p-4 bg-[#F7F9F7] rounded-xl border border-[#DCE5DA] text-xs text-[#526057] text-center max-w-2xl mx-auto">
-          <strong>Transparency Notice:</strong> Training modules are conducted by certified affiliated institutions. Enrolment and external certifications are subject to provider admission criteria.
+          <strong>Development Notice:</strong> These showcase curricula are development samples for platform testing only. They are not verified, accredited, or approved AllahDeen Global offerings unless verified client-provided content is published.
         </div>
 
       </div>
@@ -186,8 +195,8 @@ export default function Training() {
                 <X size={20} />
               </button>
 
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EFF8EC] text-[#108A00] text-xs font-semibold mb-3">
-                <Award size={14} /> Certified Vocational Curriculum
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold mb-3">
+                Illustrative Demonstration Curriculum (Unverified Sample)
               </div>
 
               <h3 className="text-xl font-bold text-[#17211B] leading-snug">{activeCourseModal.title}</h3>

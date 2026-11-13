@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Sparkles } from 'lucide-react';
+import { Menu, X, ChevronDown, Sparkles, ArrowLeft } from 'lucide-react';
 
 type NavigationProps = {
   isSignedIn: boolean;
@@ -33,16 +33,18 @@ export default function Navigation({
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(23,33,27,0.06)] border-b border-[#DCE5DA]/60 py-3'
-          : 'bg-white/70 backdrop-blur-sm py-4'
+        isDashboard
+          ? 'border-b border-[#DCE5DA] bg-white shadow-[0_2px_12px_rgba(23,33,27,0.05)] py-3'
+          : isScrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(23,33,27,0.06)] border-b border-[#DCE5DA]/60 py-3'
+            : 'bg-white/70 backdrop-blur-sm py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
           <a href="#" className="flex items-center gap-2 group focus:outline-none">
-            <span className="text-2xl font-bold text-[#17211B] tracking-tight group-hover:text-[#108A00] transition-colors">
+            <span className="text-xl font-bold text-[#17211B] tracking-tight group-hover:text-[#108A00] transition-colors sm:text-2xl">
               AllahDeen<span className="text-[#108A00]">Global</span>
             </span>
           </a>
@@ -58,6 +60,9 @@ export default function Navigation({
             </a>
             <a href="#training" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
               Training
+            </a>
+            <a href="/lms" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+              LMS
             </a>
             
             {/* Explore Dropdown */}
@@ -129,7 +134,7 @@ export default function Navigation({
                 onClick={onToggleDashboard}
                 className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
               >
-                {isDashboard ? 'Back to Home' : 'Job Seeker Dashboard'}
+                {isDashboard ? <><ArrowLeft size={15} /> <span>Marketplace</span></> : 'Job Seeker Dashboard'}
               </button>
             ) : (
               <>
@@ -159,14 +164,24 @@ export default function Navigation({
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-[#526057] hover:text-[#17211B] focus:outline-none rounded-lg"
-              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+          <div className="flex items-center lg:hidden">
+            {isDashboard ? (
+              <button
+                type="button"
+                onClick={onToggleDashboard}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5DA] px-3 py-2 text-xs font-semibold text-[#526057]"
+              >
+                <ArrowLeft size={14} /> Marketplace
+              </button>
+            ) : (
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="rounded-lg p-2 text-[#526057] hover:text-[#17211B] focus:outline-none"
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              >
+                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -36,6 +36,19 @@ id_rsa.pub
 *.sqlite3
 *.db
 *.dump
+*.sql.gz
+*.backup
+*.bak
+*.pgdump
+*.pgdata/
+pgdata/
+
+# Private local API uploads and environment files
+backend/.private-uploads/
+backend/private-uploads/
+backend/.env
+backend/.env.*
+!backend/.env.example
 
 # Editor directories and files
 .vscode/*
