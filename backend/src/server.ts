@@ -128,8 +128,9 @@ const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _
 };
 app.use(errorHandler);
 
-const server = app.listen(config.API_PORT, config.API_HOST, () => {
-  console.info(`AllahDeen API listening on http://${config.API_HOST}:${config.API_PORT}`);
+const port = Number(process.env.PORT) || Number(config.API_PORT) || 3000;
+const server = app.listen(port, () => {
+  console.info(`AllahDeen API listening on port ${port}`);
 });
 
 async function shutdown(): Promise<void> {

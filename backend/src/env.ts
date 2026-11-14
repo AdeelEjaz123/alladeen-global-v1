@@ -4,7 +4,12 @@ import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
 
 const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const rootDirectory = resolve(backendDirectory, '..');
+
+// Load environment variables from all locations
+dotenv.config({ path: resolve(rootDirectory, '.env') });
 dotenv.config({ path: resolve(backendDirectory, '.env') });
+dotenv.config();
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -19,12 +24,14 @@ const environmentSchema = z.object({
 
 const rawEnvironment = {
   ...process.env,
-  API_PORT: process.env.API_PORT || process.env.PORT || '3001',
+  API_PORT: process.env.PORT || process.env.API_PORT || '3001',
   API_HOST: process.env.API_HOST || process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'),
 };
 
 const parsed = environmentSchema.safeParse(rawEnvironment);
 if (!parsed.success) {
+  console.error('[CONFIG ERROR] Missing or invalid backend environment variables:');
+  console.error(z.prettifyError(parsed.error));
   throw new Error(`Backend configuration is invalid: ${z.prettifyError(parsed.error)}`);
 }
 
