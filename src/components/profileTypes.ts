@@ -224,9 +224,8 @@ export function isSectionComplete(key: ProfileSectionKey, data: ProfileData, acc
   }
 
   if (key === 'skills') {
-    return getRepeatedSection(data, key).some((skill) =>
-      Boolean(skill.skill_id && skill.primary === 'true'),
-    );
+    const skillList = getRepeatedSection(data, key).filter((skill) => Boolean(skill.skill_id));
+    return skillList.length > 0;
   }
 
   return true;

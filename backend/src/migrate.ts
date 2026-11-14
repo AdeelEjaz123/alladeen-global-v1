@@ -146,6 +146,7 @@ export async function runMigrations(): Promise<void> {
       console.info(`Applied ${file}`);
     } catch (error) {
       await client.query('rollback').catch(() => undefined);
+      console.error(`Error in migration file ${file}:`, error);
       throw error;
     } finally {
       client.release();

@@ -17,7 +17,13 @@ const environmentSchema = z.object({
   PRIVATE_UPLOAD_DIR: z.string().default('./.private-uploads'),
 });
 
-const parsed = environmentSchema.safeParse(process.env);
+const rawEnvironment = {
+  ...process.env,
+  API_PORT: process.env.API_PORT || process.env.PORT || '3001',
+  API_HOST: process.env.API_HOST || process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'),
+};
+
+const parsed = environmentSchema.safeParse(rawEnvironment);
 if (!parsed.success) {
   throw new Error(`Backend configuration is invalid: ${z.prettifyError(parsed.error)}`);
 }
@@ -27,9 +33,9 @@ if (!['postgres:', 'postgresql:'].includes(databaseUrl.protocol)) {
   throw new Error('DATABASE_URL must use the PostgreSQL protocol.');
 }
 
-if (parsed.data.NODE_ENV !== 'production') {
+if (parsed.data.NODE_ENV !== 'production' && process.env.ALLOW_REMOTE_DB !== 'true') {
   if (!['localhost', '127.0.0.1', '::1'].includes(databaseUrl.hostname)) {
-    throw new Error('Development DATABASE_URL must connect to localhost only.');
+    throw new Error('Development DATABASE_URL must connect to localhost only. Set ALLOW_REMOTE_DB=true to connect to a cloud database.');
   }
   if (databaseUrl.port !== '5432' || databaseUrl.pathname !== '/alladeen_dev') {
     throw new Error('Development DATABASE_URL must target alladeen_dev on port 5432.');

@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 import { MapPin, Clock, Bookmark, ShieldCheck, X, Sparkles, SlidersHorizontal } from 'lucide-react';
 import SpatialCard3D from './SpatialCard3D';
 import KineticText from './KineticText';
@@ -87,8 +87,28 @@ export default function FeaturedJobs() {
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [activeJobModal, setActiveJobModal] = useState<Job | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [activeCard, setActiveCard] = useState(1);
+  const [maxScrollX, setMaxScrollX] = useState(650);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateScroll = () => {
+      if (trackRef.current) {
+        const trackWidth = trackRef.current.scrollWidth;
+        const container = trackRef.current.parentElement;
+        const containerWidth = container ? container.clientWidth : window.innerWidth;
+        // Exactly scroll until the last card aligns with the right side of the container
+        const distance = trackWidth - containerWidth;
+        setMaxScrollX(Math.max(0, distance));
+      }
+    };
+
+    updateScroll();
+    window.addEventListener('resize', updateScroll);
+    return () => window.removeEventListener('resize', updateScroll);
+  }, []);
 
   // MKVision-style scroll-to-horizontal translation
   const { scrollYProgress } = useScroll({
@@ -96,9 +116,22 @@ export default function FeaturedJobs() {
     offset: ["start start", "end end"]
   });
 
-  // Desktop horizontal translate
-  const horizontalX = useTransform(scrollYProgress, [0.05, 0.92], ["0%", "-58%"]);
-  const progressBarWidth = useTransform(scrollYProgress, [0.05, 0.92], ["20%", "100%"]);
+  // Desktop horizontal translate - stops exactly when last card docks at the right edge
+  const horizontalX = useTransform(scrollYProgress, (progress) => {
+    const clamped = Math.min(1, Math.max(0, (progress - 0.05) / 0.85));
+    return -clamped * maxScrollX;
+  });
+
+  const progressBarWidth = useTransform(scrollYProgress, (progress) => {
+    const clamped = Math.min(1, Math.max(0, (progress - 0.05) / 0.85));
+    return `${25 + clamped * 75}%`;
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const clamped = Math.min(1, Math.max(0, (latest - 0.05) / 0.85));
+    const cardNum = Math.min(4, Math.max(1, Math.floor(clamped * 3.99) + 1));
+    setActiveCard(cardNum);
+  });
 
   const toggleSave = (jobId: string, jobTitle: string) => {
     if (savedJobs.includes(jobId)) {
@@ -112,7 +145,7 @@ export default function FeaturedJobs() {
   };
 
   return (
-    <section id="jobs" ref={containerRef} className="relative bg-white lg:h-[260vh]">
+    <section id="jobs" ref={containerRef} className="relative bg-white lg:h-[175vh]">
       
       {/* Pinned Desktop Viewport (Sticky on scroll) */}
       <div className="lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden flex flex-col justify-center py-16 lg:py-0">
@@ -144,7 +177,7 @@ export default function FeaturedJobs() {
               <div className="flex items-center gap-2 text-xs font-semibold text-[#526057]">
                 <SlidersHorizontal size={14} className="text-[#108A00]" />
                 <span>Scroll to scrub</span>
-                <span className="text-[#108A00] font-bold">01 / 04</span>
+                <span className="text-[#108A00] font-bold">0{activeCard} / 04</span>
               </div>
               <div className="w-36 h-1.5 bg-[#F7F9F7] rounded-full overflow-hidden border border-[#DCE5DA]">
                 <motion.div
@@ -171,8 +204,9 @@ export default function FeaturedJobs() {
         </div>
 
         {/* Horizontal Scrubbing Track */}
-        <div className="w-full overflow-x-auto lg:overflow-visible px-4 sm:px-6 lg:px-8 scrollbar-none">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full overflow-x-auto lg:overflow-visible scrollbar-none">
           <motion.div
+            ref={trackRef}
             style={{ x: horizontalX }}
             className="flex flex-col lg:flex-row gap-6 w-full lg:w-max pb-4"
           >
@@ -225,7 +259,7 @@ export default function FeaturedJobs() {
                         </div>
 
                         {/* Metadata Chips: Location, Pay, Exp */}
-                        <div className="flex flex-wrap gap-y-2 gap-x-4 text-xs sm:text-sm text-[#526057] my-3.5 bg-[#F7F9F7]/80 p-3 rounded-xl border border-[#DCE5DA]/50">
+                        <div className="flex flex-wrap gap-y-2 gap-x-4 text-xs sm:text-sm text-[#526057] my-3.5 bg-[#F7F9F7] p-3 rounded-xl border border-[#DCE5DA]">
                           <div className="flex items-center gap-1">
                             <MapPin size={15} className="text-[#108A00]" />
                             <span>{job.location}</span>

@@ -36,8 +36,8 @@ export default function Navigation({
         isDashboard
           ? 'border-b border-[#DCE5DA] bg-white shadow-[0_2px_12px_rgba(23,33,27,0.05)] py-3'
           : isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-[0_2px_12px_rgba(23,33,27,0.06)] border-b border-[#DCE5DA]/60 py-3'
-            : 'bg-white/70 backdrop-blur-sm py-4'
+            ? 'bg-white shadow-[0_2px_12px_rgba(23,33,27,0.06)] border-b border-[#DCE5DA]/60 py-3'
+            : 'bg-white/95 py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -199,7 +199,7 @@ export default function Hero() {
                   rotateZ: 2,
                 }}
                 transition={{ type: "spring", stiffness: 70, damping: 25 }}
-                className="absolute right-0 top-2 z-10 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-[0_16px_36px_rgba(23,33,27,0.12)] border border-[#DCE5DA] w-[310px]"
+                className="absolute right-0 top-2 z-10 bg-white rounded-2xl p-5 shadow-[0_16px_36px_rgba(23,33,27,0.12)] border border-[#DCE5DA] w-[310px]"
               >
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-[#108A00] bg-[#EFF8EC] px-2 py-0.5 rounded-md">
@@ -237,7 +237,7 @@ export default function Hero() {
                   y: mousePosition.y * 10,
                 }}
                 transition={{ type: "spring", stiffness: 85, damping: 20 }}
-                className="absolute left-6 top-20 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-[0_24px_50px_rgba(23,33,27,0.16)] border border-[#DCE5DA] w-[340px]"
+                className="absolute left-6 top-20 z-20 bg-white rounded-2xl p-6 shadow-[0_24px_50px_rgba(23,33,27,0.16)] border border-[#DCE5DA] w-[340px]"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export default function Hero() {
                   rotateZ: -1.5,
                 }}
                 transition={{ type: "spring", stiffness: 75, damping: 25 }}
-                className="absolute left-2 bottom-2 z-30 bg-white/95 backdrop-blur-md rounded-xl p-3.5 shadow-[0_16px_36px_rgba(23,33,27,0.12)] border border-[#DCE5DA] w-[260px] flex items-center gap-3"
+                className="absolute left-2 bottom-2 z-30 bg-white rounded-xl p-3.5 shadow-[0_16px_36px_rgba(23,33,27,0.12)] border border-[#DCE5DA] w-[260px] flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-lg bg-emerald-50 text-[#108A00] flex items-center justify-center shrink-0 shadow-xs">
                   <Award size={20} />

@@ -47,7 +47,7 @@ export default function SearchSection({ onSearchChange }: SearchSectionProps) {
     <section ref={containerRef} className="relative z-20 -mt-8 sm:-mt-10 mb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <motion.div
         style={{ scale: dockScale, y: dockY }}
-        className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_16px_40px_rgba(23,33,27,0.10)] border border-[#DCE5DA] hover:border-[#108A00]/40 p-4 sm:p-6 lg:p-7 transition-all duration-300 relative overflow-hidden"
+        className="bg-white rounded-2xl shadow-[0_16px_40px_rgba(23,33,27,0.10)] border border-[#DCE5DA] hover:border-[#108A00]/40 p-4 sm:p-6 lg:p-7 transition-all duration-300 relative overflow-hidden"
       >
         {/* Subtle Top Glow Sheen */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#108A00]/40 to-transparent" />

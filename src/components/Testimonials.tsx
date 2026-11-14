@@ -240,11 +240,11 @@ export default function Testimonials() {
 
                   {/* Top Badges */}
                   <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-xs text-white">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/80 border border-white/20 font-medium">
                       <ShieldCheck size={13} className="text-[#108A00]" />
                       <span>{story.category === 'talent' ? 'Verified Placement' : 'Verified Employer'}</span>
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md font-mono text-[11px]">
+                    <span className="px-2.5 py-1 rounded-full bg-black/80 font-mono text-[11px]">
                       {story.duration}
                     </span>
                   </div>

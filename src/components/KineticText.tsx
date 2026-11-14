@@ -24,7 +24,7 @@ export default function KineticText({
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.045,
+        staggerChildren: 0.035,
         delayChildren: delay
       }
     }
@@ -33,15 +33,13 @@ export default function KineticText({
   const wordVariants = {
     hidden: {
       opacity: 0,
-      y: '100%',
-      rotateX: -20
+      y: 16
     },
     visible: {
       opacity: 1,
-      y: '0%',
-      rotateX: 0,
+      y: 0,
       transition: {
-        duration: 0.65,
+        duration: 0.5,
         ease: [0.16, 1, 0.3, 1] as const
       }
     }
@@ -56,7 +54,11 @@ export default function KineticText({
       whileInView="visible"
       viewport={{ once: true, margin: "-40px" }}
       className={`inline-flex flex-wrap gap-x-[0.28em] gap-y-1 ${className}`}
-      style={{ perspective: '1000px' }}
+      style={{
+        WebkitFontSmoothing: 'antialiased',
+        MozOsxFontSmoothing: 'grayscale',
+        textRendering: 'optimizeLegibility'
+      }}
     >
       {words.map((word, i) => {
         const isHighlight = highlightWord && word.toLowerCase().includes(highlightWord.toLowerCase());
@@ -64,7 +66,7 @@ export default function KineticText({
           <span key={i} className="inline-block overflow-hidden py-0.5">
             <motion.span
               variants={wordVariants}
-              className={`inline-block will-change-transform ${isHighlight ? highlightClass : ''}`}
+              className={`inline-block ${isHighlight ? highlightClass : ''}`}
             >
               {word}
             </motion.span>

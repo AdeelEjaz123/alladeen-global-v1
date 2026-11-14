@@ -221,7 +221,7 @@ function messageFromError(error: unknown): string {
 
 function emptyListEntry(section: ProfileSectionKey): ProfileValues {
   if (section === 'skills') {
-    return { proficiency: 'Beginner', years_experience: '', primary: 'false' };
+    return { proficiency: 'Beginner', years_experience: '', primary: 'true' };
   }
   if (section === 'work_experience') return { is_current: 'false' };
   if (section === 'education') return { currently_studying: 'false' };

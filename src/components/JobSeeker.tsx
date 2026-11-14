@@ -17,13 +17,13 @@ export default function JobSeeker() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Left Visual - Twain-style Live Profile Simulation (6 cols) */}
-          <div className="lg:col-span-6 relative h-[460px] flex items-center justify-center [perspective:1000px]">
-            <div className="absolute inset-0 bg-[#EFF8EC]/60 rounded-3xl blur-2xl" />
+          <div className="lg:col-span-6 relative h-[460px] flex items-center justify-center">
+            <div className="absolute inset-0 bg-[#EFF8EC]/40 rounded-3xl" />
             
             {/* Main Interactive Profile Card */}
             <motion.div
-              initial={{ opacity: 0, y: 25, rotateY: 6 }}
-              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-full max-w-[370px] bg-white rounded-2xl shadow-[0_20px_45px_rgba(23,33,27,0.10)] border border-[#DCE5DA] p-6 z-20 hover:shadow-[0_28px_60px_rgba(23,33,27,0.14)] transition-shadow"
@@ -104,7 +104,7 @@ export default function JobSeeker() {
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute -top-3 right-2 sm:right-6 z-30 bg-white/95 backdrop-blur-md rounded-xl shadow-[0_12px_28px_rgba(23,33,27,0.10)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-52"
+              className="absolute -top-3 right-2 sm:right-6 z-30 bg-white rounded-xl shadow-[0_12px_28px_rgba(23,33,27,0.10)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-52"
             >
               <div className="bg-[#EFF8EC] text-[#108A00] p-2 rounded-lg shrink-0 shadow-xs">
                 <TrendingUp size={18} />
@@ -121,7 +121,7 @@ export default function JobSeeker() {
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute -bottom-3 left-2 sm:left-6 z-30 bg-white/95 backdrop-blur-md rounded-xl shadow-[0_12px_28px_rgba(23,33,27,0.10)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-56"
+              className="absolute -bottom-3 left-2 sm:left-6 z-30 bg-white rounded-xl shadow-[0_12px_28px_rgba(23,33,27,0.10)] border border-[#DCE5DA] p-3 flex items-center gap-3 w-56"
             >
               <div className="bg-amber-50 text-amber-600 p-2 rounded-lg shrink-0 shadow-xs">
                 <Award size={18} />

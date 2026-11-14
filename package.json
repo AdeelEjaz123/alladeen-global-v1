@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx watch backend/src/server.ts",
+    "start": "tsx backend/src/server.ts",
     "start:api": "tsx backend/src/server.ts",
     "migrate:api": "tsx backend/src/migrate.ts",
     "admin:assign": "tsx backend/src/assign-admin.ts",
@@ -31,6 +32,7 @@
     "react-dom": "^19.2.8",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.20.6",
     "zod": "^4.1.12"
   },
   "devDependencies": {
@@ -43,7 +45,6 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
-    "tsx": "^4.20.6",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"
   }

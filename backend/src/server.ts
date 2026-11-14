@@ -4,6 +4,9 @@ import type { ErrorRequestHandler } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import multer from 'multer';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ApiError } from './errors.js';
 import { requireSupabaseUser } from './auth.js';
 import { closePool, pool } from './db.js';
@@ -19,7 +22,10 @@ import { roleRequestsRouter } from './routes/role-requests.js';
 
 const app = express();
 app.disable('x-powered-by');
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
 app.use(cors({
   origin(origin, callback) {
     if (!origin || config.allowedOrigins.includes(origin)) {
@@ -65,6 +71,17 @@ app.use('/api/employer', employerRouter);
 app.use('/api/institution', institutionRouter);
 app.use('/api/lms', lmsRouter);
 
+const distPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist');
+if (existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.use((request, response, next) => {
+    if (request.method !== 'GET' || request.path.startsWith('/api') || request.path === '/health') {
+      return next();
+    }
+    response.sendFile(resolve(distPath, 'index.html'));
+  });
+}
+
 app.use((_request, response) => {
   response.status(404).json({ error: 'The requested API endpoint was not found.' });
 });
@@ -106,8 +123,8 @@ const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _
     }
   }
 
-  console.error('Unexpected API error; details were omitted to protect private user data.');
-  response.status(500).json({ error: 'An unexpected server error occurred. Please try again.' });
+  console.error('Unexpected API error:', error);
+  response.status(500).json({ error: error instanceof Error ? error.message : 'An unexpected server error occurred. Please try again.' });
 };
 app.use(errorHandler);
 

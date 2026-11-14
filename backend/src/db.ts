@@ -5,12 +5,19 @@ import { ApiError } from './errors.js';
 
 const { Pool } = pg;
 
+const dbUrl = new URL(config.DATABASE_URL);
+const isLocalDb = ['localhost', '127.0.0.1', '::1'].includes(dbUrl.hostname);
+const shouldEnableSsl =
+  process.env.DATABASE_SSL === 'true'
+  || (config.NODE_ENV === 'production' && !isLocalDb);
+
 export const pool = new Pool({
   connectionString: config.DATABASE_URL,
   max: 8,
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
   application_name: 'alladeen-global-api',
+  ssl: shouldEnableSsl ? { rejectUnauthorized: false } : undefined,
 });
 
 pool.on('error', () => {

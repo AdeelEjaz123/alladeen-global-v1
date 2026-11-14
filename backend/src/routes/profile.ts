@@ -274,9 +274,16 @@ profileRouter.put('/sections/:section', asyncHandler(async (request, response) =
     throw new ApiError(400, 'This profile section has an invalid data format.');
   }
 
-  const data = section === 'contact' && isRecord(sectionData)
+  let data = section === 'contact' && isRecord(sectionData)
     ? { ...sectionData, email: user.email ?? '' }
     : sectionData;
+
+  if (section === 'skills' && Array.isArray(data) && data.length > 0) {
+    const hasPrimary = data.some((s) => isRecord(s) && s.primary === 'true');
+    if (!hasPrimary && isRecord(data[0])) {
+      data = data.map((item, idx) => idx === 0 && isRecord(item) ? { ...item, primary: 'true' } : item);
+    }
+  }
 
   if (section === 'personal' && isRecord(data)) {
     const dateOfBirth = typeof data.date_of_birth === 'string' ? data.date_of_birth : '';
@@ -312,9 +319,24 @@ profileRouter.post('/submit', asyncHandler(async (request, response) => {
     const professional = isRecord(profileData.professional) ? profileData.professional : {};
     const dateOfBirth = typeof personal.date_of_birth === 'string' ? personal.date_of_birth : '';
     const age = parseAge(dateOfBirth);
-    const hasPrimarySkill = Array.isArray(profileData.skills) && profileData.skills.some(
+    let hasPrimarySkill = Array.isArray(profileData.skills) && profileData.skills.some(
       (skill) => isRecord(skill) && skill.primary === 'true' && typeof skill.skill_id === 'string' && skill.skill_id,
     );
+    if (!hasPrimarySkill && Array.isArray(profileData.skills)) {
+      const firstValid = profileData.skills.find(
+        (skill) => isRecord(skill) && typeof skill.skill_id === 'string' && skill.skill_id.trim() !== '',
+      );
+      if (firstValid && isRecord(firstValid)) {
+        firstValid.primary = 'true';
+        hasPrimarySkill = true;
+        await client.query(
+          `update job_seeker_profiles
+           set profile_data = jsonb_set(profile_data, '{skills}', $2::jsonb)
+           where user_id = $1`,
+          [user.id, JSON.stringify(profileData.skills)],
+        );
+      }
+    }
 
     if (
       !sectionForValue(personal, 'full_name')

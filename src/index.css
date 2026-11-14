@@ -35,6 +35,16 @@ body {
   background-color: #ffffff;
   color: #17211b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ensure cards and text remain razor-sharp across all browsers */
+article, .card-sharp {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform-style: flat;
 }
 
 :focus-visible {
