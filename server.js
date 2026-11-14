@@ -23,13 +23,19 @@ if (!existsSync('./dist/index.html')) {
   }
 }
 
-// Boot the backend Express server with tsx loader support
-try {
-  await import('tsx');
-  await import('./backend/src/server.ts');
-} catch (err) {
-  console.error('[CRITICAL]: Failed to start backend server:', err);
-  throw err;
+// Boot the backend Express server with tsx loader support (without top-level await for LiteSpeed lsnode compatibility)
+function startServer() {
+  import('tsx')
+    .then(() => import('./backend/src/server.ts'))
+    .then(() => {
+      console.info('AllahDeen server successfully initialized.');
+    })
+    .catch((err) => {
+      console.error('[CRITICAL]: Failed to start backend server:', err);
+    });
 }
+
+startServer();
+
 
 
