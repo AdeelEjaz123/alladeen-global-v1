@@ -10,3 +10,4 @@ if (!existsSync('./dist/index.html')) {
 // Boot the backend Express server with tsx loader support
 await import('tsx');
 await import('./backend/src/server.ts');
+
