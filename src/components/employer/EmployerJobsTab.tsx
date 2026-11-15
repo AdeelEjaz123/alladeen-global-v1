@@ -13,8 +13,6 @@ import {
   Users,
   MapPin,
   DollarSign,
-  ShieldAlert,
-  Send,
 } from 'lucide-react';
 import type { EmployerJob } from './employerTypes';
 import { apiSend } from '../../lib/api';
@@ -110,7 +108,7 @@ export default function EmployerJobsTab({
     setFormError(null);
   };
 
-  const handleSaveJob = async (action: 'draft' | 'pending_approval') => {
+  const handleSaveJob = async (action: 'draft' | 'pending_approval' | 'published') => {
     if (!title.trim() || !location.trim() || !salary.trim() || !description.trim()) {
       setFormError('Please fill in Title, Location, Salary, and Job Description.');
       return;
@@ -410,16 +408,12 @@ export default function EmployerJobsTab({
                 </div>
               )}
 
-              {editingJob?.status === 'published' && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 flex items-start gap-2">
-                  <ShieldAlert size={16} className="shrink-0 mt-0.5 text-amber-600" />
-                  <span>
-                    <strong>Moderation Safeguard:</strong> Submitting significant changes (title, salary, location,
-                    terms) to a live job moves it to <strong>Pending Moderation</strong> so administrators can verify
-                    updates before they appear on the marketplace.
-                  </span>
-                </div>
-              )}
+              <div className="p-3 bg-[#EFF8EC] border border-[#CDE5C7] rounded-xl text-[11px] text-[#24551C] flex items-start gap-2">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#108A00]" />
+                <span>
+                  <strong>Verified Employer Direct Publishing:</strong> As a verified employer, your published job will immediately appear on the live marketplace and in candidate searches.
+                </span>
+              </div>
 
               {/* Title & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -623,10 +617,10 @@ export default function EmployerJobsTab({
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => handleSaveJob('pending_approval')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#108A00] hover:bg-[#0B6B00] text-white text-xs font-bold transition-all shadow-xs"
+                  onClick={() => handleSaveJob('published')}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#108A00] hover:bg-[#0B6B00] text-white text-xs font-bold transition-all shadow-xs"
                 >
-                  <Send size={13} /> {isSubmitting ? 'Submitting...' : 'Submit for Moderation'}
+                  <CheckCircle2 size={13} /> {isSubmitting ? 'Publishing...' : editingJob ? 'Save & Publish Changes' : 'Publish Job'}
                 </button>
               </div>
             </div>

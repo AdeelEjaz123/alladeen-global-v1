@@ -340,21 +340,9 @@ institutionRouter.put('/courses/:courseId', asyncHandler(async (request, respons
     const existing = existingRes.rows[0];
     if (!existing) throw new ApiError(404, 'Course not found.');
 
-    let nextStatus: string = input.status;
-    let moderationNote: string | null = null;
-    if (existing.status === 'published') {
-      const significantChange =
-        existing.title !== input.title ||
-        existing.fee_information !== input.fee_information ||
-        existing.schedule !== input.schedule;
-
-      if (significantChange) {
-        nextStatus = 'pending_approval';
-        moderationNote = 'Re-moderation required due to significant updates to course title, fee, or schedule.';
-      } else {
-        nextStatus = 'published';
-      }
-    }
+    // Approved institutions have instant publishing privileges
+    const nextStatus: string = input.status;
+    const moderationNote: string | null = null;
 
     const { rows } = await client.query(
       `update courses set

@@ -111,7 +111,7 @@ export const employerJobBody = z.object({
   benefits: z.array(z.string().trim().max(200)).max(50).default([]),
   description: z.string().trim().min(10).max(10000),
   screening_questions: z.array(z.union([z.string().trim().max(500), z.record(z.string(), z.unknown())])).max(20).default([]),
-  status: z.enum(['draft', 'pending_approval']).default('draft'),
+  status: z.enum(['draft', 'pending_approval', 'published']).default('published'),
 }).strict();
 
 export const employerApplicationReviewBody = z.object({
@@ -150,7 +150,7 @@ export const courseBody = z.object({
   capacity: z.coerce.number().int().min(1).max(1000).default(30),
   start_date: z.string().trim().nullable().optional(),
   certificate_info: z.string().trim().min(1).max(500).default('Accredited Certificate upon completion'),
-  status: z.enum(['draft', 'pending_approval']).default('draft'),
+  status: z.enum(['draft', 'pending_approval', 'published']).default('published'),
 }).strict();
 
 export const courseLessonBody = z.object({

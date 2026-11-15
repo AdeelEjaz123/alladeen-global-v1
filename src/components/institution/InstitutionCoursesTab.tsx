@@ -11,8 +11,6 @@ import {
   X,
   Users,
   MapPin,
-  ShieldAlert,
-  Send,
   Video,
   FileText,
   HelpCircle,
@@ -126,7 +124,7 @@ export default function InstitutionCoursesTab({
     setFormError(null);
   };
 
-  const handleSaveCourse = async (status: 'draft' | 'pending_approval') => {
+  const handleSaveCourse = async (status: 'draft' | 'pending_approval' | 'published') => {
     if (!title.trim() || !category.trim() || !description.trim() || !instructorName.trim() || !duration.trim()) {
       setFormError('Please fill in Course Title, Category, Instructor, Duration, and Description.');
       return;
@@ -462,15 +460,12 @@ export default function InstitutionCoursesTab({
                 </div>
               )}
 
-              {editingCourse?.status === 'published' && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 flex items-start gap-2">
-                  <ShieldAlert size={16} className="shrink-0 mt-0.5 text-amber-600" />
-                  <span>
-                    <strong>Moderation Safeguard:</strong> Modifying title, fee, or schedule of a published course
-                    reverts it to <strong>Pending Moderation</strong> so administrators can re-verify curriculum terms.
-                  </span>
-                </div>
-              )}
+              <div className="p-3 bg-[#EFF8EC] border border-[#CDE5C7] rounded-xl text-[11px] text-[#24551C] flex items-start gap-2">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#108A00]" />
+                <span>
+                  <strong>Verified Institution Direct Publishing:</strong> As an accredited institution, your published course will immediately appear on the LMS directory and course catalog.
+                </span>
+              </div>
 
               {/* Title & Category */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -687,10 +682,10 @@ export default function InstitutionCoursesTab({
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => handleSaveCourse('pending_approval')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#108A00] hover:bg-[#0B6B00] text-white text-xs font-bold transition-all shadow-xs"
+                  onClick={() => handleSaveCourse('published')}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#108A00] hover:bg-[#0B6B00] text-white text-xs font-bold transition-all shadow-xs"
                 >
-                  <Send size={13} /> {isSubmitting ? 'Submitting...' : 'Submit for Moderation'}
+                  <CheckCircle2 size={13} /> {isSubmitting ? 'Publishing...' : editingCourse ? 'Save & Publish Changes' : 'Publish Course'}
                 </button>
               </div>
             </div>

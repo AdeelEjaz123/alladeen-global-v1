@@ -354,23 +354,9 @@ employerRouter.put('/jobs/:jobId', asyncHandler(async (request, response) => {
     const existing = existingRes.rows[0];
     if (!existing) throw new ApiError(404, 'Job posting not found.');
 
-    // If an approved job is modified significantly, flag that decision: transition to pending_approval
-    let nextStatus: string = input.status;
-    let moderationNote: string | null = null;
-    if (existing.status === 'published') {
-      const significantChange =
-        existing.title !== input.title ||
-        existing.salary !== input.salary ||
-        existing.location !== input.location ||
-        existing.description !== input.description;
-
-      if (significantChange) {
-        nextStatus = 'pending_approval';
-        moderationNote = 'Re-moderation required due to significant updates to title, compensation, location, or terms.';
-      } else {
-        nextStatus = 'published';
-      }
-    }
+    // Approved employers have instant publishing privileges
+    const nextStatus: string = input.status;
+    const moderationNote: string | null = null;
 
     const { rows } = await client.query(
       `update jobs set
