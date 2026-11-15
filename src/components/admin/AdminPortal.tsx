@@ -708,6 +708,13 @@ export default function AdminPortal({ user, onExitAdmin }: AdminPortalProps) {
                 </div>
               )}
 
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                  <AlertCircle size={14} className="text-rose-600 shrink-0 mt-0.5" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
               <div className="pt-3 border-t border-[#E8EEE6] flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -968,6 +975,13 @@ export default function AdminPortal({ user, onExitAdmin }: AdminPortalProps) {
                       </p>
                     )}
 
+                    {errorMessage && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                        <AlertCircle size={14} className="text-rose-600 shrink-0 mt-0.5" />
+                        <span>{errorMessage}</span>
+                      </div>
+                    )}
+
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
@@ -1142,6 +1156,13 @@ export default function AdminPortal({ user, onExitAdmin }: AdminPortalProps) {
                       className="w-full p-3 rounded-xl border border-[#DCE5DA] bg-white text-xs text-[#17211B] focus:border-[#108A00] focus:outline-none"
                       required
                     />
+                  </div>
+                )}
+
+                {errorMessage && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                    <AlertCircle size={14} className="text-rose-600 shrink-0 mt-0.5" />
+                    <span>{errorMessage}</span>
                   </div>
                 )}
 
