@@ -1160,7 +1160,10 @@ export default function JobSeekerDashboard({
           </div>
         ) : (
           <>
-            <JobSeekerJobs />
+            <JobSeekerJobs
+              completion={completion}
+              onCompleteProfile={openNextIncompleteSection}
+            />
             <div id="profile-overview" className="scroll-mt-24">
             <ProfileOverview
               profileData={profileData}

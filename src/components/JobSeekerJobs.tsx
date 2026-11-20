@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Briefcase, Clock3, DollarSign, LoaderCircle, MapPin, Search } from 'lucide-react';
+import { AlertCircle, Briefcase, Clock3, DollarSign, LoaderCircle, MapPin, Search, X } from 'lucide-react';
 import { apiGet, apiSend } from '../lib/api';
 
 type CandidateJob = {
@@ -17,13 +17,23 @@ type CandidateJob = {
   application_status: string | null;
 };
 
-export default function JobSeekerJobs() {
+type JobSeekerJobsProps = {
+  completion?: {
+    percentage: number;
+    completeSections: number;
+    totalSections: number;
+  };
+  onCompleteProfile?: () => void;
+};
+
+export default function JobSeekerJobs({ completion, onCompleteProfile }: JobSeekerJobsProps = {}) {
   const [jobs, setJobs] = useState<CandidateJob[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
   const [applicationError, setApplicationError] = useState<string | null>(null);
+  const [profileIncompleteJob, setProfileIncompleteJob] = useState<CandidateJob | null>(null);
 
   const loadJobs = useCallback(async () => {
     setIsLoading(true);
@@ -42,6 +52,12 @@ export default function JobSeekerJobs() {
   }, [loadJobs]);
 
   const applyForJob = async (job: CandidateJob) => {
+    // If the candidate profile has not completed all required sections, prompt them to complete profile first
+    if (completion && completion.completeSections < completion.totalSections) {
+      setProfileIncompleteJob(job);
+      return;
+    }
+
     setApplyingJobId(job.id);
     setApplicationError(null);
     try {
@@ -50,7 +66,11 @@ export default function JobSeekerJobs() {
         item.id === job.id ? { ...item, application_status: 'submitted' } : item,
       ));
     } catch (error) {
-      setApplicationError(error instanceof Error ? error.message : 'Could not submit your application.');
+      const msg = error instanceof Error ? error.message : 'Could not submit your application.';
+      setApplicationError(msg);
+      if (msg.toLowerCase().includes('complete your profile')) {
+        setProfileIncompleteJob(job);
+      }
     } finally {
       setApplyingJobId(null);
     }
@@ -88,9 +108,21 @@ export default function JobSeekerJobs() {
       </div>
 
       {applicationError && (
-        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {applicationError}
-        </p>
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+          <span className="flex items-start gap-2">
+            <AlertCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-red-600" />
+            {applicationError}
+          </span>
+          {applicationError.toLowerCase().includes('complete your profile') && onCompleteProfile && (
+            <button
+              type="button"
+              onClick={onCompleteProfile}
+              className="rounded-full bg-[#108A00] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0B6B00] transition-colors shrink-0 shadow-xs"
+            >
+              Complete Profile Now
+            </button>
+          )}
+        </div>
       )}
 
       {loadingError ? (
@@ -157,6 +189,67 @@ export default function JobSeekerJobs() {
             </li>
           ))}
         </ul>
+      )}
+      {/* Profile Incomplete Modal Dialog */}
+      {profileIncompleteJob && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211B]/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="incomplete-profile-title"
+        >
+          <div className="relative w-full max-w-md rounded-3xl border border-[#DCE5DA] bg-white p-6 shadow-2xl sm:p-7 text-center">
+            <button
+              type="button"
+              onClick={() => setProfileIncompleteJob(null)}
+              aria-label="Close dialog"
+              className="absolute top-4 right-4 p-1.5 text-[#526057] hover:text-[#17211B] rounded-lg hover:bg-[#F7F9F7] transition-colors"
+            >
+              <X size={18} />
+            </button>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
+              <AlertCircle size={28} />
+            </div>
+
+            <h3 id="incomplete-profile-title" className="text-lg font-bold text-[#17211B]">
+              Complete Your Profile First
+            </h3>
+
+            <p className="mt-2 text-sm leading-relaxed text-[#526057]">
+              Before applying for <strong className="text-[#17211B]">{profileIncompleteJob.title}</strong> at {profileIncompleteJob.company}, you must complete your profile data (Personal, Contact, Professional, and Skills).
+            </p>
+
+            <div className="mt-4 rounded-2xl bg-[#F7F9F7] border border-[#DCE5DA] p-3.5 text-xs text-[#526057] text-left space-y-1">
+              <div className="flex items-center justify-between font-semibold text-[#17211B]">
+                <span>Required Profile Sections</span>
+                <span className="text-[#108A00]">{completion?.completeSections ?? 0} of {completion?.totalSections ?? 4} Complete</span>
+              </div>
+              <p className="text-[11px] text-[#718074]">
+                Employers require your verified details to properly review your job application.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setProfileIncompleteJob(null)}
+                className="flex-1 rounded-full border border-[#DCE5DA] bg-white px-4 py-2.5 text-xs font-semibold text-[#17211B] hover:bg-[#F7F9F7] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileIncompleteJob(null);
+                  onCompleteProfile?.();
+                }}
+                className="flex-1 rounded-full bg-[#108A00] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B6B00] transition-colors shadow-xs"
+              >
+                Complete Profile Now
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

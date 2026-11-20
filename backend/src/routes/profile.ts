@@ -80,6 +80,35 @@ async function profileForReview(
   return rows[0].profile_data;
 }
 
+function isProfileCompleteForApplications(data: unknown, email?: string): boolean {
+  if (!isRecord(data)) return false;
+  const personal = isRecord(data.personal) ? data.personal : {};
+  const contact = isRecord(data.contact) ? data.contact : {};
+  const professional = isRecord(data.professional) ? data.professional : {};
+  const hasPrimarySkill = Array.isArray(data.skills) && data.skills.some(
+    (skill) => isRecord(skill) && (skill.primary === 'true' || skill.primary === true) && Boolean(sectionForValue(skill, 'skill_id')),
+  );
+  const age = parseAge(sectionForValue(personal, 'date_of_birth'));
+
+  return Boolean(
+    sectionForValue(personal, 'full_name')
+    && sectionForValue(personal, 'father_name')
+    && age !== null && age >= 18 && age <= 50
+    && sectionForValue(personal, 'gender')
+    && sectionForValue(personal, 'nationality')
+    && sectionForValue(personal, 'marital_status')
+    && sectionForValue(personal, 'national_id')
+    && (email || sectionForValue(contact, 'email'))
+    && sectionForValue(contact, 'primary_phone')
+    && sectionForValue(contact, 'current_country')
+    && sectionForValue(contact, 'current_city')
+    && sectionForValue(professional, 'professional_title_id')
+    && sectionForValue(professional, 'primary_occupation')
+    && sectionForValue(professional, 'industry')
+    && hasPrimarySkill
+  );
+}
+
 export const profileRouter = Router();
 
 profileRouter.get('/jobs', asyncHandler(async (request, response) => {
@@ -105,6 +134,19 @@ profileRouter.post('/jobs/:jobId/applications', asyncHandler(async (request, res
   const user = authenticatedUser(request);
   const jobId = routeUuid(request.params.jobId);
   const application = await inUserTransaction(user.id, async (client) => {
+    // 1. Check if candidate has completed profile data
+    const { rows: profileRows } = await client.query<{ profile_data: JsonRecord }>(
+      'select profile_data from job_seeker_profiles where user_id = $1',
+      [user.id],
+    );
+    const candidateProfile = profileRows[0]?.profile_data;
+    if (!candidateProfile || !isProfileCompleteForApplications(candidateProfile, user.email)) {
+      throw new ApiError(
+        400,
+        'Please complete your profile before applying for jobs. Employers require your personal details, qualifications, and skills to evaluate your application.',
+      );
+    }
+
     const job = await client.query(
       `select id from jobs where id = $1 and is_active = true and status = 'published'`,
       [jobId],
