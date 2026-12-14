@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import AuthDialog, { type AuthDialogMode } from './components/AuthDialog';
+import RoleSelectionModal from './components/RoleSelectionModal';
 import JobSeekerDashboard from './components/JobSeekerDashboard';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
@@ -80,6 +81,7 @@ function App() {
   const [authDialogMode, setAuthDialogMode] = useState<AuthDialogMode>('login');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [isRoleSelectionOpen, setIsRoleSelectionOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(false);
@@ -134,6 +136,9 @@ function App() {
             window.location.pathname !== '/lms'
           ) {
             setIsDashboardOpen(Boolean(session?.user));
+            if (session?.user) {
+              setIsRoleSelectionOpen(true);
+            }
           }
         }
       }
@@ -575,6 +580,18 @@ function App() {
           onOpenDashboard={openDashboardFromDialog}
         />
       )}
+
+      <RoleSelectionModal
+        open={isRoleSelectionOpen && Boolean(authUser)}
+        onContinueAsJobSeeker={() => setIsRoleSelectionOpen(false)}
+        onSelectRole={() => {
+          setIsRoleSelectionOpen(false);
+          setIsDashboardOpen(true);
+          setTimeout(() => {
+            document.getElementById('additional-roles')?.scrollIntoView({ behavior: 'smooth' });
+          }, 250);
+        }}
+      />
 
       {isDashboardOpen && authUser ? (
         <JobSeekerDashboard

@@ -312,6 +312,22 @@ export default function JobSeekerDashboard({
 
       setProfileExists(Boolean(row.created_at));
       const loadedProfileData = parseProfileData(row?.profile_data);
+
+      // Auto-fill basic info from Google/Auth metadata if not already saved
+      const metaFullName = typeof user.user_metadata?.full_name === 'string'
+        ? user.user_metadata.full_name.trim()
+        : typeof user.user_metadata?.name === 'string'
+          ? user.user_metadata.name.trim()
+          : '';
+      const personalSec = getScalarSection(loadedProfileData, 'personal');
+      if (!personalSec.full_name?.trim() && metaFullName) {
+        loadedProfileData.personal = { ...personalSec, full_name: metaFullName };
+      }
+      const contactSec = getScalarSection(loadedProfileData, 'contact');
+      if (!contactSec.email?.trim() && user.email) {
+        loadedProfileData.contact = { ...contactSec, email: user.email };
+      }
+
       loadedProfileData.skills = normalizeSkillEntries(
         getRepeatedSection(loadedProfileData, 'skills'),
         catalogs.skills,
