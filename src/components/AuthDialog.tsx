@@ -31,6 +31,7 @@ export default function AuthDialog({
   onOpenDashboard,
 }: AuthDialogProps) {
   const [view, setView] = useState<DialogView>(initialMode);
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
@@ -123,6 +124,13 @@ export default function AuthDialog({
     try {
       const normalizedEmail = email.trim();
 
+      if (view === 'signup') {
+        if (!fullName.trim()) {
+          setErrorMessage('Please enter your full name.');
+          return;
+        }
+      }
+
       if (view === 'signup' || view === 'update-password') {
         if (password.length < 8) {
           setErrorMessage('Use a password with at least 8 characters.');
@@ -148,6 +156,9 @@ export default function AuthDialog({
           password,
           options: {
             emailRedirectTo: window.location.origin,
+            data: {
+              full_name: fullName.trim(),
+            },
           },
         });
         if (error) throw error;
@@ -291,6 +302,25 @@ export default function AuthDialog({
 
         {(currentView === 'login' || currentView === 'signup' || currentView === 'reset' || currentView === 'update-password') && (
           <form onSubmit={handleSubmit} className="space-y-4" aria-busy={isLoading}>
+            {currentView === 'signup' && (
+              <div>
+                <label htmlFor="auth-full-name" className="text-sm font-medium text-[#17211B]">Full name</label>
+                <input
+                  id="auth-full-name"
+                  name="fullName"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  maxLength={120}
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  placeholder="Enter your full name"
+                  className={inputClassName}
+                  autoFocus
+                />
+              </div>
+            )}
+
             {currentView !== 'update-password' && (
               <div>
                 <label htmlFor="auth-email" className="text-sm font-medium text-[#17211B]">Email address</label>
