@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Sparkles, ArrowLeft } from 'lucide-react';
+import { Menu, X, ChevronDown, ArrowLeft } from 'lucide-react';
 import ProfileAvatarButton from './ProfileAvatarButton';
 
 type NavigationProps = {
@@ -190,13 +190,6 @@ export default function Navigation({
                 </button>
               </>
             )}
-            {!isDashboard && <a
-              href="#talent"
-              className="bg-[#108A00] hover:bg-[#0B6B00] text-white px-5 py-2.5 rounded-full font-medium transition-all transform hover:scale-[1.02] shadow-[0_2px_8px_rgba(16,138,0,0.2)] text-sm inline-flex items-center gap-1.5 focus:outline-none"
-            >
-              <Sparkles size={14} />
-              Post a Job
-            </a>}
           </div>
 
           {/* Mobile Menu Button */}
@@ -290,13 +283,6 @@ export default function Navigation({
                 >
                   {isSignedIn ? (isDashboard ? 'Back to Home' : 'Job Seeker Dashboard') : 'Log In / Sign Up'}
                 </button>
-                {!isDashboard && <a
-                  href="#talent"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full bg-[#108A00] hover:bg-[#0B6B00] text-white py-3 rounded-full font-medium text-center text-sm shadow-sm"
-                >
-                  Post a Job
-                </a>}
               </div>
             </div>
           </motion.div>
