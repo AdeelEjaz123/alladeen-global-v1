@@ -257,9 +257,11 @@ function reviewStatusClass(status: ProfileDocument['review_status']) {
 export default function JobSeekerDashboard({
   user,
   onOpenWorkspace,
+  initialSection = 'available-jobs',
 }: {
   user: User;
   onOpenWorkspace: (role: 'agent' | 'employer' | 'training_institution') => void;
+  initialSection?: 'available-jobs' | 'profile-overview' | 'career-agent';
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [profileData, setProfileData] = useState<ProfileData>(() => structuredClone(blankProfileData));
@@ -289,7 +291,11 @@ export default function JobSeekerDashboard({
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState('available-jobs');
+  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState<'available-jobs' | 'profile-overview' | 'career-agent'>(initialSection);
+
+  useEffect(() => {
+    setActiveWorkspaceSection(initialSection);
+  }, [initialSection]);
 
   const accountEmail = user.email ?? '';
 
@@ -647,17 +653,20 @@ export default function JobSeekerDashboard({
   const currentEditorStep = profileEditorSteps[editorStepIndex];
   const isDocumentStep = currentEditorStep.documents !== undefined;
   const isLastEditorStep = editorStepIndex === profileEditorSteps.length - 1;
-  const workspaceLinks = [
+  const workspaceLinks: Array<{
+    id: 'available-jobs' | 'profile-overview' | 'career-agent';
+    label: string;
+    icon: typeof BriefcaseBusiness;
+  }> = [
     { id: 'available-jobs', label: 'Find work', icon: BriefcaseBusiness },
     { id: 'profile-overview', label: 'My profile', icon: UserRound },
     { id: 'career-agent', label: 'Career agent', icon: Users },
-    { id: 'additional-roles', label: 'Additional roles', icon: Sparkles },
   ];
-  const navigateWorkspace = (id: string) => {
+  const navigateWorkspace = (id: 'available-jobs' | 'profile-overview' | 'career-agent') => {
     setActiveWorkspaceSection(id);
-    document.getElementById(id)?.scrollIntoView({
+    window.scrollTo({
+      top: 0,
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
     });
   };
 
@@ -1176,44 +1185,54 @@ export default function JobSeekerDashboard({
           </div>
         ) : (
           <>
-            <JobSeekerJobs
-              completion={completion}
-              onCompleteProfile={openNextIncompleteSection}
-            />
-            <div id="profile-overview" className="scroll-mt-24">
-            <ProfileOverview
-              profileData={profileData}
-              documents={documents}
-              reviewStatus={reviewStatus}
-              reviewNote={reviewNote}
-              verifiedAt={verifiedAt}
-              completion={completion}
-              accountEmail={accountEmail}
-              titles={titles}
-              skills={skills}
-              onEdit={(section) => {
-                if (section) {
-                  setEditorStepIndex(profileEditorSteps.findIndex((step) => step.section === section));
-                }
-                setIsEditingProfile(true);
-              }}
-              onEditDocuments={() => {
-                const documentStep = profileEditorSteps.findIndex((step) => step.documents?.length);
-                if (documentStep >= 0) setEditorStepIndex(documentStep);
-                setIsEditingProfile(true);
-              }}
-              onContinue={openNextIncompleteSection}
-              onViewDocument={(document) => void viewDocument(document)}
-              onDownloadDocument={(document) => void downloadDocument(document)}
-              onDeleteDocument={(document) => void deleteDocument(document)}
-              previewingDocumentId={previewingDocumentId}
-              deletingDocumentId={deletingDocumentId}
-            />
-            </div>
-            <div id="career-agent" className="scroll-mt-24">
-              <CandidateAgentCard />
-            </div>
-            <RoleApplications onOpenWorkspace={onOpenWorkspace} />
+            {activeWorkspaceSection === 'available-jobs' && (
+              <JobSeekerJobs
+                completion={completion}
+                onCompleteProfile={openNextIncompleteSection}
+              />
+            )}
+
+            {activeWorkspaceSection === 'profile-overview' && (
+              <div className="space-y-8">
+                <div id="profile-overview" className="scroll-mt-24">
+                  <ProfileOverview
+                    profileData={profileData}
+                    documents={documents}
+                    reviewStatus={reviewStatus}
+                    reviewNote={reviewNote}
+                    verifiedAt={verifiedAt}
+                    completion={completion}
+                    accountEmail={accountEmail}
+                    titles={titles}
+                    skills={skills}
+                    onEdit={(section) => {
+                      if (section) {
+                        setEditorStepIndex(profileEditorSteps.findIndex((step) => step.section === section));
+                      }
+                      setIsEditingProfile(true);
+                    }}
+                    onEditDocuments={() => {
+                      const documentStep = profileEditorSteps.findIndex((step) => step.documents?.length);
+                      if (documentStep >= 0) setEditorStepIndex(documentStep);
+                      setIsEditingProfile(true);
+                    }}
+                    onContinue={openNextIncompleteSection}
+                    onViewDocument={(document) => void viewDocument(document)}
+                    onDownloadDocument={(document) => void downloadDocument(document)}
+                    onDeleteDocument={(document) => void deleteDocument(document)}
+                    previewingDocumentId={previewingDocumentId}
+                    deletingDocumentId={deletingDocumentId}
+                  />
+                </div>
+                <RoleApplications onOpenWorkspace={onOpenWorkspace} />
+              </div>
+            )}
+
+            {activeWorkspaceSection === 'career-agent' && (
+              <div id="career-agent" className="scroll-mt-24">
+                <CandidateAgentCard />
+              </div>
+            )}
           </>
         )}
         </div>

@@ -81,6 +81,7 @@ function App() {
   const [authDialogMode, setAuthDialogMode] = useState<AuthDialogMode>('login');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [dashboardSection, setDashboardSection] = useState<'available-jobs' | 'profile-overview' | 'career-agent'>('available-jobs');
   const [isRoleSelectionOpen, setIsRoleSelectionOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -587,6 +588,7 @@ function App() {
         onContinueAsJobSeeker={() => setIsRoleSelectionOpen(false)}
         onSelectRole={() => {
           setIsRoleSelectionOpen(false);
+          setDashboardSection('profile-overview');
           setIsDashboardOpen(true);
           setTimeout(() => {
             document.getElementById('additional-roles')?.scrollIntoView({ behavior: 'smooth' });
@@ -597,6 +599,7 @@ function App() {
       {isDashboardOpen && authUser ? (
         <JobSeekerDashboard
           user={authUser}
+          initialSection={dashboardSection}
           onOpenWorkspace={(role) => navigate(role === 'training_institution' ? '/institution' : `/${role}`)}
         />
       ) : (
