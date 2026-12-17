@@ -16,8 +16,19 @@ type HeroProps = {
 
 export default function Hero({ onNavigate, onOpenAuth }: HeroProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#F4F9F3] via-[#F8FBF7] to-white pt-24 pb-10 sm:pt-28 sm:pb-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-[#F4F9F3] pt-24 pb-10 sm:pt-28 sm:pb-12">
+      {/* Full-bleed Hero Background Image */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-right bg-no-repeat"
+        style={{ backgroundImage: "url('/images/hero-bg.jpg')" }}
+      />
+      {/* Soft Left-to-Right Gradient Overlay for Crisp Text Legibility */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F9F3] via-[#F4F9F3]/90 to-[#F4F9F3]/10 lg:via-[#F4F9F3]/75 lg:to-transparent"
+      />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left Column: Headline + 3 Action Cards */}
           <div className="lg:col-span-7">
