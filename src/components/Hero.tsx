@@ -5,7 +5,6 @@ import {
   Coins,
   Globe2,
   Handshake,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 
@@ -104,23 +103,8 @@ export default function Hero({ onNavigate, onOpenAuth }: HeroProps) {
             </div>
           </div>
 
-          {/* Right Column: Keep open so professionals' faces are clearly visible, with a compact floating badge */}
-          <div className="hidden lg:col-span-5 lg:flex lg:min-h-[340px] lg:items-end lg:justify-end">
-            <button
-              type="button"
-              onClick={() => onNavigate('/jobs')}
-              className="inline-flex items-center gap-3 rounded-2xl border border-[#DCE5DA] bg-white/95 px-4 py-3 text-left shadow-lg backdrop-blur-xs transition-all hover:border-[#108A00] hover:shadow-xl"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#108A00] text-white">
-                <ShieldCheck size={18} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#17211B]">Verified Employers</p>
-                <p className="text-[11px] text-[#526057]">&amp; Opportunities</p>
-              </div>
-              <ArrowRight size={16} className="ml-1 text-[#108A00]" aria-hidden="true" />
-            </button>
-          </div>
+          {/* Right Column: Kept open so the hero background image is completely unobstructed */}
+          <div className="hidden lg:col-span-5 lg:block lg:min-h-[340px]" />
         </div>
       </div>
 
