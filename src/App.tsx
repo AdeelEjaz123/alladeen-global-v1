@@ -139,7 +139,10 @@ function App() {
           ) {
             setIsDashboardOpen(Boolean(session?.user));
             if (session?.user) {
-              setIsRoleSelectionOpen(true);
+              const seenKey = `alladeen_role_prompt_seen_${session.user.id}`;
+              if (!window.localStorage.getItem(seenKey)) {
+                setIsRoleSelectionOpen(true);
+              }
             }
           }
         }
@@ -594,8 +597,16 @@ function App() {
 
       <RoleSelectionModal
         open={isRoleSelectionOpen && Boolean(authUser)}
-        onContinueAsJobSeeker={() => setIsRoleSelectionOpen(false)}
+        onContinueAsJobSeeker={() => {
+          if (authUser) {
+            window.localStorage.setItem(`alladeen_role_prompt_seen_${authUser.id}`, '1');
+          }
+          setIsRoleSelectionOpen(false);
+        }}
         onSelectRole={() => {
+          if (authUser) {
+            window.localStorage.setItem(`alladeen_role_prompt_seen_${authUser.id}`, '1');
+          }
           setIsRoleSelectionOpen(false);
           setDashboardSection('profile-overview');
           setIsDashboardOpen(true);
