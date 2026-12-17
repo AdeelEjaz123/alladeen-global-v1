@@ -22,11 +22,6 @@ export default function Hero({ onNavigate, onOpenAuth }: HeroProps) {
         className="pointer-events-none absolute inset-0 bg-cover bg-right bg-no-repeat"
         style={{ backgroundImage: "url('/images/hero-bg.jpg')" }}
       />
-      {/* Soft Left-to-Right Gradient Overlay for Crisp Text Legibility */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F9F3] via-[#F4F9F3]/60 via-45% to-transparent"
-      />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left Column: Headline + 3 Action Cards */}
