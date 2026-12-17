@@ -18,6 +18,7 @@ import { institutionRouter } from './routes/institution.js';
 import { lmsRouter } from './routes/lms.js';
 import { documentsRouter } from './routes/documents.js';
 import { profileRouter } from './routes/profile.js';
+import { publicRouter } from './routes/public.js';
 import { roleRequestsRouter } from './routes/role-requests.js';
 
 const app = express();
@@ -55,6 +56,7 @@ app.use('/api', rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
 }));
+app.use('/api/public', publicRouter);
 app.use('/api', requireSupabaseUser);
 
 app.use('/api/profile', profileRouter);

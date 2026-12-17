@@ -11,6 +11,7 @@ type NavigationProps = {
   onOpenAuth: (mode: 'login' | 'signup') => void;
   onToggleDashboard: () => void;
   onGoHome: () => void;
+  onNavigate?: (path: string) => void;
 };
 
 export default function Navigation({
@@ -20,6 +21,7 @@ export default function Navigation({
   onOpenAuth,
   onToggleDashboard,
   onGoHome,
+  onNavigate,
 }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -65,13 +67,40 @@ export default function Navigation({
           {/* Desktop Navigation */}
           {!isDashboard && (
           <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-7">
-            <a href="#jobs" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+            <a
+              href="/jobs"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/jobs');
+                }
+              }}
+              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+            >
               Find Work
             </a>
-            <a href="#talent" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+            <a
+              href="/talent"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/talent');
+                }
+              }}
+              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+            >
               Find Talent
             </a>
-            <a href="#training" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+            <a
+              href="/training"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/training');
+                }
+              }}
+              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+            >
               Training
             </a>
             <a href="/lms" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">

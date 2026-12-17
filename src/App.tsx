@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import AuthDialog, { type AuthDialogMode } from './components/AuthDialog';
 import RoleSelectionModal from './components/RoleSelectionModal';
+import PublicDirectoryPage from './components/PublicDirectoryPage';
 import JobSeekerDashboard from './components/JobSeekerDashboard';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
@@ -574,6 +575,10 @@ function App() {
           navigate('/');
           setIsDashboardOpen(false);
         }}
+        onNavigate={(path) => {
+          setIsDashboardOpen(false);
+          navigate(path);
+        }}
       />
       {isAuthDialogOpen && (
         <AuthDialog
@@ -605,6 +610,13 @@ function App() {
           user={authUser}
           initialSection={dashboardSection}
           onOpenWorkspace={(role) => navigate(role === 'training_institution' ? '/institution' : `/${role}`)}
+        />
+      ) : currentPath === '/jobs' || currentPath === '/talent' || currentPath === '/training' ? (
+        <PublicDirectoryPage
+          mode={currentPath === '/jobs' ? 'jobs' : currentPath === '/talent' ? 'talent' : 'training'}
+          user={authUser}
+          onOpenAuth={openAuthDialog}
+          onOpenLms={() => navigate('/lms')}
         />
       ) : (
         <main className="flex-grow">
