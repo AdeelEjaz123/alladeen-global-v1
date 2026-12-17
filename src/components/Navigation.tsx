@@ -10,6 +10,7 @@ type NavigationProps = {
   isDashboard: boolean;
   onOpenAuth: (mode: 'login' | 'signup') => void;
   onToggleDashboard: () => void;
+  onGoHome: () => void;
 };
 
 export default function Navigation({
@@ -18,6 +19,7 @@ export default function Navigation({
   isDashboard,
   onOpenAuth,
   onToggleDashboard,
+  onGoHome,
 }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -47,7 +49,14 @@ export default function Navigation({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-2 group focus:outline-none">
+          <a
+            href="/"
+            onClick={(event) => {
+              event.preventDefault();
+              onGoHome();
+            }}
+            className="flex items-center gap-2 group focus:outline-none"
+          >
             <span className="text-xl font-bold text-[#17211B] tracking-tight group-hover:text-[#108A00] transition-colors sm:text-2xl">
               AllahDeen<span className="text-[#108A00]">Global</span>
             </span>
@@ -133,16 +142,7 @@ export default function Navigation({
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center space-x-4">
             {isSignedIn ? (
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onToggleDashboard}
-                  className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1 inline-flex items-center gap-1.5"
-                >
-                  {isDashboard ? <><ArrowLeft size={15} /> <span>Marketplace</span></> : 'Job Seeker Dashboard'}
-                </button>
-                {user && <ProfileAvatarButton user={user} onClick={onToggleDashboard} />}
-              </div>
+              user && <ProfileAvatarButton user={user} onClick={onToggleDashboard} />
             ) : (
               <>
                 <button
@@ -171,7 +171,10 @@ export default function Navigation({
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
+            {isSignedIn && user && (
+              <ProfileAvatarButton user={user} onClick={onToggleDashboard} />
+            )}
             {isDashboard ? (
               <button
                 type="button"

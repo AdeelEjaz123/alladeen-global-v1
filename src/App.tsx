@@ -570,6 +570,10 @@ function App() {
         isDashboard={isDashboardOpen}
         onOpenAuth={openAuthDialog}
         onToggleDashboard={toggleDashboard}
+        onGoHome={() => {
+          navigate('/');
+          setIsDashboardOpen(false);
+        }}
       />
       {isAuthDialogOpen && (
         <AuthDialog
