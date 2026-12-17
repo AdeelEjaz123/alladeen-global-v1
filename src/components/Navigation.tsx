@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, Sparkles, ArrowLeft } from 'lucide-react';
+import ProfileAvatarButton from './ProfileAvatarButton';
 
 type NavigationProps = {
+  user?: User | null;
   isSignedIn: boolean;
   isDashboard: boolean;
   onOpenAuth: (mode: 'login' | 'signup') => void;
@@ -10,6 +13,7 @@ type NavigationProps = {
 };
 
 export default function Navigation({
+  user,
   isSignedIn,
   isDashboard,
   onOpenAuth,
@@ -129,13 +133,16 @@ export default function Navigation({
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center space-x-4">
             {isSignedIn ? (
-              <button
-                type="button"
-                onClick={onToggleDashboard}
-                className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1"
-              >
-                {isDashboard ? <><ArrowLeft size={15} /> <span>Marketplace</span></> : 'Job Seeker Dashboard'}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onToggleDashboard}
+                  className="text-[#108A00] hover:text-[#0B6B00] transition-colors text-sm font-medium px-2 py-1 inline-flex items-center gap-1.5"
+                >
+                  {isDashboard ? <><ArrowLeft size={15} /> <span>Marketplace</span></> : 'Job Seeker Dashboard'}
+                </button>
+                {user && <ProfileAvatarButton user={user} onClick={onToggleDashboard} />}
+              </div>
             ) : (
               <>
                 <button

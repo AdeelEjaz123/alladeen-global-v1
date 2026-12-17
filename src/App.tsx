@@ -564,6 +564,7 @@ function App() {
     <div className="min-h-screen bg-white text-[#17211B] flex flex-col">
       {/* 1. Sticky Navigation */}
       <Navigation
+        user={authUser}
         isSignedIn={authUser !== null}
         isDashboard={isDashboardOpen}
         onOpenAuth={openAuthDialog}
