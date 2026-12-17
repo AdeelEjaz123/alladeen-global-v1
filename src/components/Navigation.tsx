@@ -66,7 +66,7 @@ export default function Navigation({
 
           {/* Desktop Navigation */}
           {!isDashboard && (
-          <nav aria-label="Main Navigation" className="hidden lg:flex items-center space-x-7">
+          <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1 rounded-full bg-[#F8FAF7] px-2 py-1 border border-[#E8EEE6]">
             <a
               href="/jobs"
               onClick={(e) => {
@@ -75,7 +75,7 @@ export default function Navigation({
                   onNavigate('/jobs');
                 }
               }}
-              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[#526057] transition-colors hover:bg-white hover:text-[#108A00]"
             >
               Find Work
             </a>
@@ -87,7 +87,7 @@ export default function Navigation({
                   onNavigate('/talent');
                 }
               }}
-              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[#526057] transition-colors hover:bg-white hover:text-[#108A00]"
             >
               Find Talent
             </a>
@@ -99,11 +99,11 @@ export default function Navigation({
                   onNavigate('/training');
                 }
               }}
-              className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[#526057] transition-colors hover:bg-white hover:text-[#108A00]"
             >
               Training
             </a>
-            <a href="/lms" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
+            <a href="/lms" className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[#526057] transition-colors hover:bg-white hover:text-[#108A00]">
               LMS
             </a>
             
@@ -113,7 +113,7 @@ export default function Navigation({
                 type="button"
                 onClick={() => setIsExploreOpen(!isExploreOpen)}
                 onBlur={() => setTimeout(() => setIsExploreOpen(false), 150)}
-                className="flex items-center gap-1 text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium focus:outline-none"
+                className="flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium text-[#526057] transition-colors hover:bg-white hover:text-[#108A00] focus:outline-none"
                 aria-expanded={isExploreOpen}
               >
                 <span>Explore</span>
@@ -161,10 +161,6 @@ export default function Navigation({
                 )}
               </AnimatePresence>
             </div>
-
-            <a href="#how-it-works" className="text-[#526057] hover:text-[#108A00] transition-colors text-sm font-medium">
-              How It Works
-            </a>
           </nav>
           )}
 
