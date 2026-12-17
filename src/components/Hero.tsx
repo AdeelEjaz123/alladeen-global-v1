@@ -16,7 +16,7 @@ type HeroProps = {
 
 export default function Hero({ onNavigate, onOpenAuth }: HeroProps) {
   return (
-    <section className="relative overflow-hidden bg-[#F4F9F3] pt-24 pb-10 sm:pt-28 sm:pb-12">
+    <section className="relative overflow-hidden bg-[#F4F9F3] pt-24 sm:pt-28">
       {/* Full-bleed Hero Background Image */}
       <div
         aria-hidden="true"
@@ -104,54 +104,29 @@ export default function Hero({ onNavigate, onOpenAuth }: HeroProps) {
             </div>
           </div>
 
-          {/* Right Column: Visual Trust Showcase */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-3xl border border-[#DCE5DA] bg-white p-6 shadow-[0_12px_40px_rgba(23,33,27,0.08)]">
-              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#EFF8EC]" aria-hidden="true" />
-              <div className="relative space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF8EC] px-3 py-1 text-xs font-semibold text-[#108A00]">
-                    <Globe2 size={14} aria-hidden="true" />
-                    Talent Has No Borders
-                  </span>
-                  <span className="text-xs font-medium text-[#718074]">50+ Countries</span>
-                </div>
-
-                <div className="rounded-2xl border border-[#E8EEE6] bg-[#F8FAF7] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#718074]">
-                    Verified Global Mobility
-                  </p>
-                  <p className="mt-1 text-lg font-bold text-[#17211B]">
-                    Pre-vetted Workforce &amp; Direct Employers
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#526057]">
-                    Every candidate profile, credential, and employer listing is verified for safe international placement.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/jobs')}
-                  className="flex w-full items-center justify-between rounded-2xl border border-[#DCE5DA] bg-white p-4 text-left transition-colors hover:border-[#108A00] hover:bg-[#F8FAF7]"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#108A00] text-white">
-                      <ShieldCheck size={20} aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-[#17211B]">Verified Employers &amp; Opportunities</p>
-                      <p className="text-xs text-[#526057]">Browse active international openings</p>
-                    </div>
-                  </div>
-                  <ArrowRight size={18} className="text-[#108A00]" aria-hidden="true" />
-                </button>
+          {/* Right Column: Keep open so professionals' faces are clearly visible, with a compact floating badge */}
+          <div className="hidden lg:col-span-5 lg:flex lg:min-h-[340px] lg:items-end lg:justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('/jobs')}
+              className="inline-flex items-center gap-3 rounded-2xl border border-[#DCE5DA] bg-white/95 px-4 py-3 text-left shadow-lg backdrop-blur-xs transition-all hover:border-[#108A00] hover:shadow-xl"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#108A00] text-white">
+                <ShieldCheck size={18} aria-hidden="true" />
               </div>
-            </div>
+              <div>
+                <p className="text-xs font-bold text-[#17211B]">Verified Employers</p>
+                <p className="text-[11px] text-[#526057]">&amp; Opportunities</p>
+              </div>
+              <ArrowRight size={16} className="ml-1 text-[#108A00]" aria-hidden="true" />
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* Trust Stats Strip */}
-        <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[#E8EEE6] pt-8 sm:grid-cols-4">
+      {/* Trust Stats Strip */}
+      <div className="relative z-10 mt-10 border-t border-[#E8EEE6] bg-white/95 py-6 backdrop-blur-xs">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:grid-cols-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF8EC] text-[#108A00]">
               <Users size={20} aria-hidden="true" />
